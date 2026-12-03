@@ -58,10 +58,10 @@ public class TodayTaskBlock : CheckBox
         {
             return interval switch
             {
-                DailyInterval dailyInterval => "daily",
-                MonthInterval monthInterval => "monthly " + monthInterval.NextOccurrence?.ToShortDateString(),
-                WeekInterval weekInterval => "weekly " + weekInterval.NextOccurrence?.ToShortDateString(),
-                SingleDateInterval singleDateInterval => singleDateInterval.NextOccurrence?.ToShortDateString(),
+                DailyInterval => "daily",
+                MonthInterval monthInterval => "monthly " + monthInterval.EndDate?.ToShortDateString(),
+                WeekInterval weekInterval => "weekly " + weekInterval.EndDate?.ToShortDateString(),
+                FixedInterval fixedInterval => fixedInterval.EndDate?.ToShortDateString(),
                 _ => null
             };
         });

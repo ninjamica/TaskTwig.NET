@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.IO.Hashing;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,142 +7,213 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace TaskTwig.Core.TwigInterval;
 
 /// <summary>
-/// Determines whether a <see cref="RepeatingInterval"/> represents a period that starts on a certain day, or if it
-/// represents a period that ends on a certain day. This is used to determine how the
-/// <see cref="RepeatingInterval.ReferenceDate">ReferenceDate</see> should be calculated after repeat intervals.
+/// Determines the repeating behavior of a <see cref="RepeatingInterval"/>, specifically how
+/// <see cref="RepeatingInterval.ReferenceDate">ReferenceDate</see> is calculated after interval completion.
+/// Unlike the other values, <see cref="AutoSkipMissed"/> will cause the reference date to be updated outside just
+/// interval completion.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum RepeatPattern
+public enum IntervalRepeatType
 {
-    StartsOnDay,
-    EndsOnDay
+    None,
+    StartFromCompletion,
+    SkipMissedOnCompletion,
+    AutoSkipMissed
 }
 
+/// <summary>
+/// Enum representing the unit used when calculating interval start/stop offsets from the
+/// <see cref="RepeatingInterval.ReferenceDate">ReferenceDate</see>.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum IntervalOffsetUnit
+{
+    None,
+    Day,
+    Week,
+    Month
+}
+
+/// <summary>
+/// Represents a repeating interval, where each iteration of the interval has a <see cref="ReferenceDate"/>, which is
+/// used to calculate <see cref="StartDate"/> and <see cref="EndDate"/>. It must be extended to implement a specific
+/// kind of interval by overriding <see cref="NextReferenceDate"/> and <see cref="PreviousReferenceDate"/>, which are
+/// used to calculate the new reference date once an interval is completed and should be iterated.
+/// </summary>
 public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
 {
     /// <summary>
-    /// The date that the repeating interval starts or ends on (i.e. the first occurence)
+    /// A reference date for the current interval iteration, used to calculate <see cref="StartDate"/> and 
+    /// <see cref="EndDate"/>. On interval iteration, this value is updated accordingly. The value can also be manually 
+    /// overriden, and if the provided value is not a valid reference date (based on 
+    /// <see cref="IsValidReferenceDate"/>), then it is updated to the next valid reference date automatically. A 
+    /// <c>null</c> value represents an invalid date, meaning that the interval is invalid.
     /// </summary>
     [WatchForHash]
-    [ObservableProperty]
-    public partial DateOnly? ReferenceDate { get; set; } = TwigTime.Today;
-    
-    /// <summary>
-    /// Whether <see cref="NextOccurrence"/> should automatically repeat based on <see cref="TwigTime.Today"/>,
-    /// skipping uncompleted intervals which have fully elapsed.
-    /// </summary>
-    [WatchForHash]
-    [ObservableProperty] 
-    public partial bool AutoRepeat { get; set; } = false;
-    
-    /// <summary>
-    /// Determines whether the interval represents a period that starts on <see cref="ReferenceDate"/>, or a period
-    /// that ends on <see cref="ReferenceDate"/>. Affects how future occurrences are calculated when the interval is
-    /// repeated (including when <see cref="AutoRepeat"/> is set).
-    /// <seealso cref="RepeatPattern"/>
-    /// </summary>
-    [WatchForHash]
-    [ObservableProperty] 
-    public partial RepeatPattern RepeatTo { get; set; } = RepeatPattern.EndsOnDay;
-    
-    /// <inheritdoc/>
-    [JsonIgnore]
-    [ObservableProperty]
-    public partial DateOnly? NextOccurrence { get; private set; }
-
-    /// <inheritdoc/>
-    [JsonIgnore]
-    [ObservableProperty]
-    public partial DateOnly? PreviousOccurrence { get; private set; }
-    
-
-    /// <summary>
-    /// Increments the repeating interval by one interval, such that <see cref="NextOccurrence"/> becomes one interval
-    /// after its previous value.
-    /// </summary>
-    public void IncrementOnce()
+    public DateOnly? ReferenceDate
     {
-        if (ReferenceDate is not null) 
-            ReferenceDate = NextAfterDate(ReferenceDate.Value);
-    }
-
-    /// <summary>
-    /// Decrements the repeating interval by one interval, such that <see cref="NextOccurrence"/> become the previous
-    /// value of <see cref="PreviousOccurrence"/>.
-    /// </summary>
-    public void DecrementOnce()
-    {
-        if (ReferenceDate is not null)
-            ReferenceDate = PreviousBeforeDate(ReferenceDate.Value);
-    }
-    
-    /// <summary>
-    /// <para>Increments the repeating interval by skipping any past iterations of the interval.</para>
-    /// <para><see cref="NextOccurrence"/> becomes either the next interval start on or after today (if
-    /// <see cref="RepeatTo"/> is <see cref="RepeatPattern.StartsOnDay">StartsOnDay</see>) or the next interval end
-    /// after today (if <see cref="RepeatTo"/> is <see cref="RepeatPattern.EndsOnDay">EndsOnDay</see>).</para>
-    /// </summary>
-    /// 
-    /// <remarks>
-    /// Intended to be used with a <see cref="TwTask"/> with <see cref="AutoExtendPattern.OnCompletion"/>.
-    /// </remarks>
-    public void SkipThroughToday()
-    {
-        ReferenceDate = _NextFromToday();
-        
-        if (RepeatTo == RepeatPattern.EndsOnDay && ReferenceDate == TwigTime.Today)
-            IncrementOnce();
-    }
-
-    /// <summary>
-    /// Resets the interval such that it starts today. If <see cref="RepeatTo"/> is
-    /// <see cref="RepeatPattern.EndsOnDay">EndsOnDay</see>, <see cref="NextOccurrence"/> will be set to the interval's
-    /// length after today (i.e. the interval starts today but ends after an interval).
-    /// </summary>
-    /// 
-    /// <remarks>
-    /// Intended to be used with a <see cref="TwTask"/> with <see cref="AutoExtendPattern.FromCompletion"/>.
-    /// </remarks>
-    public void RestartFromToday()
-    {
-        switch (RepeatTo)
+        get;
+        set
         {
-            case RepeatPattern.StartsOnDay :
-                ReferenceDate = TwigTime.Today;
-                break;
+            var refDate = value is not null && !IsValidReferenceDate(value.Value)
+                ? NextPossibleReferenceDate(value.Value)
+                : value;
             
-            case RepeatPattern.EndsOnDay:
-                ReferenceDate = NextAfterDate(TwigTime.Today);
-                break;
+            SetProperty(ref field, refDate);
         }
+    } = TwigTime.Today;
+
+    /// <summary>
+    /// The number of <see cref="IntervalOffsetUnit"/>'s that is added to <see cref="ReferenceDate"/> to 
+    /// calculate <see cref="StartDate"/>. The unit is controlled with <see cref="StartDateOffsetUnit"/>, and is 
+    /// ignored when the unit is <see cref="IntervalOffsetUnit.None">None</see>, setting <see cref="StartDate"/> to 
+    /// <c>null</c>.
+    /// </summary>
+    [WatchForHash]
+    [ObservableProperty]
+    public partial int StartDateOffset { get; set; } = 0;
+
+    /// <summary>
+    /// The unit to use when calculating <see cref="StartDate"/>, multiplied by <see cref="StartDateOffset"/> before
+    /// adding to <see cref="ReferenceDate"/>.
+    /// </summary>
+    [WatchForHash]
+    [ObservableProperty]
+    public partial IntervalOffsetUnit StartDateOffsetUnit { get; set; } = IntervalOffsetUnit.Day;
+
+    /// <summary>
+    /// The number of <see cref="IntervalOffsetUnit"/>'s that is added to <see cref="ReferenceDate"/> to calculate
+    /// <see cref="EndDate"/>. The unit is controlled with <see cref="EndDateOffsetUnit"/>, and is ignored when the
+    /// unit is <see cref="IntervalOffsetUnit.None">None</see>, setting <see cref="EndDate"/> to <c>null</c>.
+    /// </summary>
+    [WatchForHash]
+    [ObservableProperty]
+    public partial int EndDateOffset { get; set; } = 0;
+    
+    /// <summary>
+    /// The unit to use when calculating <see cref="EndDate"/>, multiplied by <see cref="EndDateOffset"/> before adding
+    /// to <see cref="ReferenceDate"/>.
+    /// </summary>
+    [WatchForHash]
+    [ObservableProperty]
+    public partial IntervalOffsetUnit EndDateOffsetUnit { get; set; } = IntervalOffsetUnit.Day;
+
+    /// <summary>
+    /// <para>Determines whether <see cref="StartDate"/> should automatically repeat based on
+    /// <see cref="TwigTime.Today"/>, skipping uncompleted intervals which have fully elapsed (i.e. when
+    /// <see cref="TwigTime.Today"/> is after <see cref="EndDate"/>), or restart from the date of completion.</para>
+    ///
+    /// <para><see cref="IntervalRepeatType.None">None</see> means that no repeating/skipping happens, and
+    /// the next iteration's <see cref="ReferenceDate"/> will always be the direct next reference date.</para>
+    ///
+    /// <para><see cref="IntervalRepeatType.StartFromCompletion">StartFromCompletion</see> means that on completion
+    /// <see cref="ReferenceDate"/> will be updated to the next reference date after the date of completion.</para>
+    ///
+    /// <para><see cref="IntervalRepeatType.SkipMissedOnCompletion">SkipMissedOnCompletion</see> means that any past/missed
+    /// intervals are skipped over when calculating the next iteration on completion (such that <see cref="EndDate"/> is
+    /// always either after/on <see cref="TwigTime.Today"/>, or <c>null</c>).</para>
+    ///
+    /// <para><see cref="IntervalRepeatType.AutoSkipMissed">AutoSkipMissed</see> means that <see cref="ReferenceDate"/> is
+    /// automatically updated to skip past intervals (same behavior as
+    /// <see cref="IntervalRepeatType.SkipMissedOnCompletion">SkipMissedOnCompletion</see>, just applied dynamically instead
+    /// of only at iteration/completion).</para>
+    /// </summary>
+    [WatchForHash]
+    [ObservableProperty]
+    public partial IntervalRepeatType RepeatPattern { get; set; } = IntervalRepeatType.None;
+    
+    
+    /// <inheritdoc/>
+    [JsonIgnore]
+    [ObservableProperty]
+    public partial DateOnly? StartDate { get; private set; }
+
+    /// <inheritdoc/>
+    [JsonIgnore]
+    [ObservableProperty]
+    public partial DateOnly? EndDate { get; private set; }
+
+
+    /// <summary>
+    /// Completes the current interval, incrementing to the next interval (possibly skipping missed intervals 
+    /// depending on <see cref="RepeatPattern"/>). Must provide a completion date to handle 
+    /// <see cref="IntervalRepeatType.StartFromCompletion">StartFromCompletion</see>. If <see cref="RepeatPattern"/> is 
+    /// <see cref="IntervalRepeatType.AutoSkipMissed">AutoSkipMissed</see>, this method has no effect (as the interval 
+    /// is updated automatically).
+    /// </summary>
+    /// <param name="completionDate">Date the interval was completed</param>
+    public void CompleteInterval(DateOnly completionDate)
+    {
+        if (RepeatPattern == IntervalRepeatType.AutoSkipMissed)
+            return;
+
+        var repeatFromDate = RepeatPattern == IntervalRepeatType.StartFromCompletion ? completionDate : ReferenceDate;
+        
+        if (repeatFromDate is not { } date)
+            return;
+
+        var nextDate = NextReferenceDate(date);
+        ReferenceDate = RepeatPattern switch
+        {
+            IntervalRepeatType.None or IntervalRepeatType.StartFromCompletion => nextDate,
+            IntervalRepeatType.SkipMissedOnCompletion => _SkipMissedIntervals(nextDate),
+            _ => throw new InvalidOperationException($"Invalid value for AutoRepeat: {RepeatPattern}")
+        };
+    }
+
+    /// <summary>
+    /// Backs up the interval by 1 period, effectively un-doing a call to <see cref="CompleteInterval"/>. The interval 
+    /// has no memory of previous reference dates, so if <see cref="RepeatPattern"/> is 
+    /// <see cref="IntervalRepeatType.StartFromCompletion">StartFromCompletion</see>, the interval will be backed up 
+    /// from the current <see cref="ReferenceDate"/>. This method has no effect if <see cref="RepeatPattern"/> is 
+    /// <see cref="IntervalRepeatType.AutoSkipMissed">AutoSkipMissed</see>, as the interval is updated automatically in 
+    /// that case.
+    /// </summary>
+    public void ReverseInterval()
+    {
+        if (RepeatPattern == IntervalRepeatType.AutoSkipMissed || ReferenceDate is null) 
+            return;
+
+        ReferenceDate = PreviousReferenceDate(ReferenceDate.Value);
     }
     
     /// <summary>
-    /// Recalculates occurrence related properties: <see cref="NextOccurrence"/> and <see cref="PreviousOccurrence"/>.
-    /// Derived classes should call this method any time these values may need to be updated. However, this is not
-    /// necessary if the reason is a change to a built-in value (e.g. <see cref="ReferenceDate"/>), as those will
-    /// update automatically.
+    /// Forces a recalculation of <see cref="ReferenceDate"/>, <see cref="StartDate"/>, and <see cref="EndDate"/>.
+    /// This method is called automatically when any property of this or a derived class is changed, however the
+    /// method should be called externally when an external value changes (e.g. <see cref="TwigTime.Today"/>).
     /// </summary>
     public void RecalcOccurrences()
     {
-        NextOccurrence = AutoRepeat ? _NextFromToday() : ReferenceDate;
-        PreviousOccurrence = NextOccurrence is { } next ? PreviousBeforeDate(next) : null;
+        ReferenceDate = RepeatPattern == IntervalRepeatType.AutoSkipMissed
+            ? _CalcAutoRepeatRefDate(ReferenceDate)
+            : ReferenceDate;
+
+        _UpdateStartEndDates();
     }
 
+    /// <summary>
+    /// Calculates the next reference date after the provided date.
+    /// </summary>
+    /// <param name="date">The date after which to find the next reference date.</param>
+    /// <returns>The next reference date.</returns>
+    /// <remarks>
+    /// This method should be overridden by deriving classes. <paramref name="date"/> may be a previous reference date,
+    /// a previous start or end date, or an unrelated date. Return <c>null</c> if a future valid reference date cannot
+    /// be determined.
+    /// </remarks>
+    protected abstract DateOnly? NextReferenceDate(DateOnly date);
     
     /// <summary>
-    /// Returns the next occurrence in the interval that is after the provided date.
+    /// Calculates the previous reference date before the provided date.
     /// </summary>
-    /// <param name="refDate">The reference date to find the next occurrence after</param>
-    /// <returns>The next occurrence after refDate</returns>
-    protected abstract DateOnly? NextAfterDate(DateOnly refDate);
-    
-    /// <summary>
-    /// Returns the previous occurrence in the interval that is before the provided date.
-    /// </summary>
-    /// <param name="refDate">The reference date to find the previous occurrence before</param>
-    /// <returns>The previous occurrence before refDate</returns>
-    protected abstract DateOnly? PreviousBeforeDate(DateOnly refDate);
+    /// <param name="date">The date from which to find previous reference date before.</param>
+    /// <returns>The previous reference date.</returns>
+    /// <remarks>
+    /// This method should be overridden by deriving classes. <paramref name="date"/> may be a previous reference date,
+    /// a previous start or end date, or an unrelated date. Return <c>null</c> if a previous valid reference date
+    /// cannot be determined.
+    /// </remarks>
+    protected abstract DateOnly? PreviousReferenceDate(DateOnly date);
     
     /// <summary>
     /// Should be overridden by deriving classes to hash the properties unique to that derived class.
@@ -149,11 +221,48 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
     /// </summary>
     /// <param name="hashAlgorithm">The hashing algorithm to hash properties with.</param>
     protected abstract void AppendPartialHash(NonCryptographicHashAlgorithm hashAlgorithm);
-
     
-    protected RepeatingInterval()
+    
+    /// <summary>
+    /// Determines whether the passed date is a valid possible reference date for the derived interval, given the
+    /// interval's current configuration.
+    /// </summary>
+    /// <param name="refDate">The reference date to check.</param>
+    /// <returns>Whether the date is a valid reference date for this interval</returns>
+    /// <remarks>
+    /// By default, this method always returns <c>true</c>, however it may be overriden by deriving classes to disallow
+    /// certain dates (e.g. if the reference date can only be on certain days of the week or month).
+    /// </remarks>
+    protected virtual bool IsValidReferenceDate(DateOnly refDate) => true;
+
+    /// <summary>
+    /// Used to determine <see cref="ReferenceDate"/> when it is set to a value where <see cref="IsValidReferenceDate"/>
+    /// returns <c>false</c> (meaning the proposed reference date is invalid for the interval in its current
+    /// configuration). By default, this delegates to <see cref="NextReferenceDate"/>, but should be overwritten by
+    /// deriving classes.
+    /// </summary>
+    /// <param name="date">Invalid reference date to find next valid reference date after.</param>
+    /// <returns>Next valid reference date after <paramref name="date"/>, or <c>null</c> if there isn't one.</returns>
+    protected virtual DateOnly? NextPossibleReferenceDate(DateOnly date)
     {
-        RecalcOccurrences();
+        return NextReferenceDate(date);
+    }
+    
+    
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName is nameof(ReferenceDate) or nameof(StartDateOffset) or nameof(StartDateOffsetUnit)
+            or nameof(EndDateOffset) or nameof(EndDateOffsetUnit))
+        {
+            _UpdateStartEndDates();
+        }
+        else if (e.PropertyName is not (nameof(StartDate) or nameof(EndDate)))
+        {
+            RecalcOccurrences();
+        }
     }
     
     /// <inheritdoc/>
@@ -162,36 +271,127 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
         AppendPartialHash(hashAlgorithm);
         
         hashAlgorithm.Append(BitConverter.GetBytes(ReferenceDate?.DayNumber ?? 0));
-        hashAlgorithm.Append(BitConverter.GetBytes(AutoRepeat));
-        hashAlgorithm.Append(BitConverter.GetBytes((int)RepeatTo));
+        hashAlgorithm.Append(BitConverter.GetBytes((int)RepeatPattern));
+        hashAlgorithm.Append(BitConverter.GetBytes(StartDateOffset));
+        hashAlgorithm.Append(BitConverter.GetBytes((int)StartDateOffsetUnit));
+        hashAlgorithm.Append(BitConverter.GetBytes(EndDateOffset));
+        hashAlgorithm.Append(BitConverter.GetBytes((int)EndDateOffsetUnit));
     }
-    
-    // Calculates the next date in the interval, on/before today for StartsOnDay, or after today for EndsOnDay
-    private DateOnly? _NextFromToday()
+
+    private void _UpdateStartEndDates()
     {
-        DateOnly? date = ReferenceDate;
-        DateOnly today = TwigTime.Today;
-        switch (RepeatTo)
-        {
-            case RepeatPattern.StartsOnDay:
-                DateOnly? nextDate = date;
-                while (nextDate <= today)
-                {
-                    date = nextDate;
-                    nextDate = NextAfterDate(nextDate.Value);
-                }
-                break;
-            
-            case RepeatPattern.EndsOnDay:
-                while (date < today)
-                    date = NextAfterDate(date.Value);
-                break;
-        }
-        return date;
+        StartDate = ReferenceDate.HasValue ? _ConvertReferenceToStartDate(ReferenceDate.Value) : null;
+        EndDate = ReferenceDate.HasValue ? _ConvertReferenceToEndDate(ReferenceDate.Value) : null;
     }
     
+    // Converts a reference date (assumed valid) into a starting date for the interval.
+    private DateOnly? _ConvertReferenceToStartDate(DateOnly refDate)
+    {
+        return StartDateOffsetUnit switch
+        {
+            IntervalOffsetUnit.None => null,
+            IntervalOffsetUnit.Day => refDate.AddDays(StartDateOffset),
+            IntervalOffsetUnit.Week => refDate.AddDays(StartDateOffset * 7),
+            IntervalOffsetUnit.Month => refDate.AddMonths(StartDateOffset),
+            _ => throw new InvalidOperationException($"Invalid value for StartDateOffsetUnit: {StartDateOffsetUnit}")
+        };
+    }
     
-    partial void OnReferenceDateChanged(DateOnly? value) => RecalcOccurrences();
-    partial void OnAutoRepeatChanged(bool value) => RecalcOccurrences();
-    partial void OnRepeatToChanged(RepeatPattern value) => RecalcOccurrences();
+    // Converts a reference date (assumed valid) into an ending date for the interval.
+    private DateOnly? _ConvertReferenceToEndDate(DateOnly refDate)
+    {
+        return EndDateOffsetUnit switch
+        {
+            IntervalOffsetUnit.None => null,
+            IntervalOffsetUnit.Day => refDate.AddDays(EndDateOffset),
+            IntervalOffsetUnit.Week => refDate.AddDays(EndDateOffset * 7),
+            IntervalOffsetUnit.Month => refDate.AddMonths(EndDateOffset),
+            _ => throw new InvalidOperationException($"Invalid value for EndDateOffsetUnit: {EndDateOffsetUnit}")
+        };
+    }
+
+
+    // Skips any missed intervals (if there are any), only moving forwards (if at all), not backwards, returns the
+    // new interval's reference date
+    private DateOnly? _SkipMissedIntervals(DateOnly? refDate)
+    {
+        if (refDate is null)
+            return null;
+        
+        var today = TwigTime.Today;
+        var startDate = _ConvertReferenceToStartDate(refDate.Value);
+        var endDate = _ConvertReferenceToEndDate(refDate.Value);
+
+        if (endDate is null && startDate is not null)
+        {
+            // Only start date, find first interval where start date is after today, then take previous reference date
+            var nextRefDate = NextReferenceDate(refDate.Value);
+            while (nextRefDate is not null && today >= _ConvertReferenceToStartDate(nextRefDate.Value))
+            {
+                refDate = nextRefDate;
+                nextRefDate = NextReferenceDate(nextRefDate.Value);
+            }
+        }
+        else if (today > endDate)
+        {
+            // Has end date before today, find first interval where end date is on or after today
+            do
+            {
+                refDate = NextReferenceDate(refDate.Value);
+            } while (refDate is not null && today > _ConvertReferenceToEndDate(refDate.Value));
+        }
+
+        return refDate;
+    }
+    
+    // Calculates the "nearest" interval, given a valid reference date to work off of.
+    // TODO: null cases only move in one direction, they should be able to move in either
+    private DateOnly? _CalcAutoRepeatRefDate(DateOnly? refDate)
+    {
+        if (refDate is null)
+            return null;
+        
+        var today = TwigTime.Today;
+        var startDate = _ConvertReferenceToStartDate(refDate.Value);
+        var endDate = _ConvertReferenceToEndDate(refDate.Value);
+    
+        if (endDate is null && startDate is not null)
+        {
+            // Only start date, find first interval where start date is after today, then take previous reference date
+            var nextRefDate = NextReferenceDate(refDate.Value);
+            while (nextRefDate is not null && today >= _ConvertReferenceToStartDate(nextRefDate.Value))
+            {
+                refDate = nextRefDate;
+                nextRefDate = NextReferenceDate(nextRefDate.Value);
+            }
+        }
+        else if (startDate is null && endDate is not null)
+        {
+            // Only end date, find first interval where end date is before today, then take next reference date
+            var prevRefDate = PreviousReferenceDate(refDate.Value);
+            while (prevRefDate is not null && today <= _ConvertReferenceToEndDate(prevRefDate.Value))
+            {
+                refDate = prevRefDate;
+                prevRefDate = PreviousReferenceDate(prevRefDate.Value);
+            }
+        }
+        else if (today > endDate)
+        {
+            // Has end date before today, find first interval where end date is on or after today
+            do
+            {
+                refDate = NextReferenceDate(refDate.Value);
+            } while (refDate is not null && today > _ConvertReferenceToEndDate(refDate.Value));
+        }
+        else if (today < startDate)
+        {
+            // Has start date after today, find first interval where start date is on or before today
+            do
+            {
+                refDate = PreviousReferenceDate(refDate.Value);
+            } while (refDate is not null && today < _ConvertReferenceToStartDate(refDate.Value));
+        }
+    
+        return refDate;
+    }
 }

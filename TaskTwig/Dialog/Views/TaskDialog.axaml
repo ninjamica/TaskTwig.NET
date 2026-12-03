@@ -26,183 +26,309 @@
         </vm:TaskDialogViewModel>
     </Design.DataContext>
     
-    <Grid RowDefinitions="Auto, *, Auto" Margin="25,18,25,25" RowSpacing="10">
+    <Grid RowDefinitions="Auto, *, Auto, Auto" ColumnDefinitions="Auto, *, Auto, Auto, Auto, Auto" 
+          Margin="25,18,25,25" RowSpacing="10">
         
-        <TextBlock Grid.Row="0"
+        <TextBlock Grid.Row="0" Grid.Column="0"
                    Margin="8"
                    FontSize="16"
                    FontWeight="600"
                    Text="Edit Task"/>
         
-        <ScrollViewer Grid.Row="1">
-            <StackPanel Margin="0,0,15,0">
-                <u:Form LabelPosition="Left" LabelWidth="*" HorizontalAlignment="Stretch">
-                    <u:FormItem Label="Name">
-                        <TextBox Text="{Binding Task?.Name, Delay=500}"
-                                 AcceptsReturn="False" AcceptsTab="False"
-                                 TextWrapping="Wrap"
-                                 TextInputOptions.AutoCapitalization="True"
-                                 TextInputOptions.ContentType="Name"
-                                 u:FocusHelper.DialogFocusHint="True"/>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Icon">
-                        <controls:EmojiTextBox Text="{Binding Task?.Icon}"/>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Description">
-                        <TextBox Text="{Binding Task?.Description, Delay=500}"
-                                 Classes="TextArea"
-                                 TextInputOptions.AutoCapitalization="True"/>
-                        <!-- <controls:MarkdownTextBox Markdown="{Binding Task?.Description}"/> -->
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Points">
-                        <u:NumericIntUpDown Minimum="0" Value="{Binding Task?.Points}"
-                                            HorizontalAlignment="Left" Width="80"
-                                            TextInputOptions.ContentType="Digits"/>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Due On">
-                        <ComboBox ItemsSource="{Binding IntervalTypes}"
-                                  DisplayMemberBinding="{Binding Converter={x:Static dialogViews:TaskDialog.IntervalTypeNameConverter}}"
-                                  SelectedItem="{Binding SelectedInterval}"/>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Due Pattern" IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.ShowOPatternConverter}}">
-                        <ComboBox ItemsSource="{Binding DuePatternValues}"
-                                  DisplayMemberBinding="{Binding Converter={x:Static dialogViews:TaskDialog.DuePatternNameConverter}}"
-                                  SelectedValue="{Binding Task?.OPattern}"/>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Date"
-                                Content="{Binding Task?.Interval}"
-                                IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsSingleIntervalConverter}}">
-                        <u:FormItem.DataTemplates>
-                            <DataTemplate DataType="twigInterval:SingleDateInterval">
-                                <u:DateOnlyPicker SelectedDate="{Binding Date}"
-                                                  Width="150" />
-                            </DataTemplate>
-                        </u:FormItem.DataTemplates>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Repeat"
-                                Content="{Binding Task?.Interval}"
-                                IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsUnitIntervalConverter}}">
-                        <u:FormItem.DataTemplates>
-                            <DataTemplate DataType="twigInterval:UnitInterval">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <u:NumericIntUpDown Minimum="1"
-                                                        Value="{Binding UnitAmount}"
-                                                        InnerLeftContent="Every"
-                                                        Width="150"
-                                                        HorizontalContentAlignment="Center"
-                                                        TextInputOptions.ContentType="Number" />
-                                    <u:EnumSelector EnumType="twigInterval:DateUnit"
-                                                    Value="{Binding Unit}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </u:FormItem.DataTemplates>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Repeat On" 
-                                Content="{Binding Task?.Interval}"
-                                IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsWeekOrMonthIntervalConverter}}">
-                        
-                        <u:FormItem.DataTemplates>
-                            <DataTemplate DataType="twigInterval:WeekInterval">
-                                <StackPanel Spacing="10">
-                                    <controls:WeekDaySelect WeekDayMap="{Binding DayOfWeekMap}"/>
-                                    <u:NumericIntUpDown Value="{Binding WeekSpacing}"
-                                                        Minimum="1" 
-                                                        HorizontalContentAlignment="Center"
-                                                        InnerLeftContent="Every"
-                                                        InnerRightContent="{Binding $self.Value, Converter={x:Static dialogViews:TaskDialog.WeekSpinnerTextConverter}}"
-                                                        HorizontalAlignment="Left" MinWidth="175"
-                                                        TextInputOptions.ContentType="Number" />
-                                </StackPanel>
-                            </DataTemplate>
-                            
-                            <DataTemplate DataType="twigInterval:MonthInterval">
-                                <StackPanel Spacing="10">
-                                    <controls:MonthDateSelect
-                                        DateMap="{Binding DaysOfMonthMap, FallbackValue=0}" />
-                                    <u:NumericIntUpDown
-                                        Value="{Binding MonthSpacing}"
-                                        Minimum="1"
-                                        HorizontalContentAlignment="Center"
-                                        InnerLeftContent="Every"
-                                        InnerRightContent="{Binding $self.Value, Converter={x:Static dialogViews:TaskDialog.MonthSpinnerTextConverter}}"
-                                        HorizontalAlignment="Left" MinWidth="180"
-                                        TextInputOptions.ContentType="Number" />
-                                </StackPanel>
-                            </DataTemplate>
-                            
-                        </u:FormItem.DataTemplates>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="Starting On" 
-                                Content="{Binding Task?.Interval}"
-                                IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}"
-                                ToolTip.Tip="A reference date used for intervals that skip more than 1 unit (day, month, week) to determine which (day, month, week) should contain the first occurance.">
-                        <u:FormItem.DataTemplates>
-                            <DataTemplate DataType="twigInterval:RepeatingInterval">
-                                <u:DateOnlyPicker
-                                    SelectedDate="{Binding ReferenceDate}"
-                                    Width="150" />
-                            </DataTemplate>
-                        </u:FormItem.DataTemplates>
-                    </u:FormItem>
-                    
-                    <u:FormItem Label="After Missed" 
-                                IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}">
-                        <ComboBox ItemsSource="{Binding ExtendValues}"
-                                  DisplayMemberBinding="{Binding Converter={x:Static dialogViews:TaskDialog.ExtendPatternNameConverter}}"
-                                  SelectedValue="{Binding Task?.EPattern}"/>
-                    </u:FormItem>
-                    
-                </u:Form>
+        <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
+                   Margin="8"
+                   HorizontalAlignment="Right">
+            <Run Text="{Binding Task?.Interval.StartDate, TargetNullValue=n/a}" />
+            –
+            <Run Text="{Binding Task?.Interval.EndDate, TargetNullValue=n/a}" />
+        </TextBlock>
+        
+        <u:TwoTonePathIcon Grid.Row="0" Grid.Column="3"
+                           Data="{StaticResource SemiIconTickCircle}"
+                           Width="16"
+                           Margin="5"
+                           Foreground="{DynamicResource SemiColorText3}"
+                           ActiveForeground="{StaticResource SemiColorSuccess}"
+                           StrokeThickness="0"
+                           IsActive="{Binding Task?.IsDone}"
+                           ToolTip.Tip="Task Done" />
+        
+        <u:TwoTonePathIcon Grid.Row="0" Grid.Column="4"
+                           Data="{StaticResource SemiIconCalendar}"
+                           Width="16"
+                           Margin="5"
+                           Foreground="{DynamicResource SemiColorText3}"
+                           ActiveForeground="{DynamicResource SemiColorPrimary}"
+                           StrokeThickness="0"
+                           IsActive="{Binding Task?.IsToday}"
+                           ToolTip.Tip="Task Today" />
+        
+        <u:TwoTonePathIcon Grid.Row="0" Grid.Column="5"
+                           Data="{StaticResource SemiIconAlarm}"
+                           Width="16"
+                           Margin="5"
+                           Foreground="{DynamicResource SemiColorText3}"
+                           ActiveForeground="{StaticResource SemiColorDanger}"
+                           StrokeThickness="0"
+                           IsActive="{Binding Task?.IsOverdue}"
+                           ToolTip.Tip="Task Overdue" />
+        
+        <ScrollViewer Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6">
+            <u:Form LabelPosition="Left" LabelWidth="*" HorizontalAlignment="Stretch" Margin="0,0,15,0">
+                <u:FormItem Label="Name">
+                    <TextBox Text="{Binding Task?.Name, Delay=500}"
+                             AcceptsReturn="False" AcceptsTab="False"
+                             TextWrapping="Wrap"
+                             TextInputOptions.AutoCapitalization="True"
+                             TextInputOptions.ContentType="Name"
+                             u:FocusHelper.DialogFocusHint="True"/>
+                </u:FormItem>
                 
-                <Expander Header="More Info">
-                    <u:Descriptions>
-                        <u:DescriptionsItem Label="LastDone">
-                            <u:DateOnlyPicker SelectedDate="{Binding Task?.LastDone}"
-                                              Width="150"/>
-                        </u:DescriptionsItem>
-                        <u:DescriptionsItem Label="IsDone" Content="{Binding Task?.IsDone}"/>
-                        <u:DescriptionsItem Label="IsToday" Content="{Binding Task?.IsToday}"/>
-                        <u:DescriptionsItem Label="IsOverdue" Content="{Binding Task?.IsOverdue}"/>
-                        <u:DescriptionsItem Label="Next Occurrence" 
-                                            Content="{Binding Task?.Interval.NextOccurrence, TargetNullValue=N/A}"/>
-                        <u:DescriptionsItem Label="Previous Occurrence" 
-                                            Content="{Binding Task?.Interval.PreviousOccurrence, TargetNullValue=N/A}"/>
-                    </u:Descriptions>
-                </Expander>
-            </StackPanel>
+                <u:FormItem Label="Icon">
+                    <controls:EmojiTextBox Text="{Binding Task?.Icon}"/>
+                </u:FormItem>
+                
+                <u:FormItem Label="Description">
+                    <TextBox Text="{Binding Task?.Description, Delay=500}"
+                             Classes="TextArea"
+                             TextInputOptions.AutoCapitalization="True"/>
+                    <!-- <controls:MarkdownTextBox Markdown="{Binding Task?.Description}"/> -->
+                </u:FormItem>
+                
+                <u:FormItem Label="Points">
+                    <u:NumericIntUpDown Minimum="0" Value="{Binding Task?.Points}"
+                                        Classes="Split"
+                                        AllowDrag="True"
+                                        HorizontalAlignment="Left" MinWidth="100"
+                                        HorizontalContentAlignment="Center"
+                                        TextInputOptions.ContentType="Digits"/>
+                </u:FormItem>
+                
+                <u:FormItem Label="Interval Type">
+                    <ComboBox ItemsSource="{Binding IntervalTypes}"
+                              DisplayMemberBinding="{Binding Converter={x:Static dialogViews:TaskDialog.IntervalTypeNameConverter}}"
+                              SelectedItem="{Binding SelectedInterval}"/>
+                </u:FormItem>
+                
+                <u:FormItem Label="Start/End Date"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsFixedIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:FixedInterval">
+                            <u:DateOnlyRangePicker SelectedStartDate="{Binding StartDate}"
+                                                   SelectedEndDate="{Binding EndDate}"
+                                                   Classes="ClearButton" />
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <!-- <u:FormItem Label="Start Date" -->
+                <!--             Content="{Binding Task?.Interval}" -->
+                <!--             IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsFixedIntervalConverter}}"> -->
+                <!--     <u:FormItem.DataTemplates> -->
+                <!--         <DataTemplate DataType="newIntervals:FixedInterval"> -->
+                <!--             <u:DateOnlyPicker SelectedDate="{Binding StartDate}" -->
+                <!--                               Width="150" /> -->
+                <!--         </DataTemplate> -->
+                <!--     </u:FormItem.DataTemplates> -->
+                <!-- </u:FormItem> -->
+                <!-- -->
+                <!-- <u:FormItem Label="End Date" -->
+                <!--             Content="{Binding Task?.Interval}" -->
+                <!--             IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsFixedIntervalConverter}}"> -->
+                <!--     <u:FormItem.DataTemplates> -->
+                <!--         <DataTemplate DataType="newIntervals:FixedInterval"> -->
+                <!--             <u:DateOnlyPicker SelectedDate="{Binding EndDate}" -->
+                <!--                               Width="150" /> -->
+                <!--         </DataTemplate> -->
+                <!--     </u:FormItem.DataTemplates> -->
+                <!-- </u:FormItem> -->
+                
+                <u:FormItem Label="Repeat"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsSimpleRepeatingIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:SimpleRepeatingInterval">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <u:NumericIntUpDown Minimum="1"
+                                                    Value="{Binding IntervalSpacing}"
+                                                    Classes="Split"
+                                                    AllowDrag="True"
+                                                    InnerLeftContent="Every"
+                                                    MinWidth="160"
+                                                    HorizontalContentAlignment="Center"
+                                                    TextInputOptions.ContentType="Number" />
+                                <u:EnumSelector EnumType="twigInterval:DateUnit"
+                                                Value="{Binding IntervalSpacingUnit}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <u:FormItem Label="Repeat On" 
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsWeekOrMonthIntervalConverter}}">
+                    
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:WeekInterval">
+                            <StackPanel Spacing="10">
+                                <controls:WeekDaySelect WeekDayMap="{Binding DayOfWeekMap}"/>
+                                <u:NumericIntUpDown Value="{Binding WeekSpacing}"
+                                                    Minimum="1" 
+                                                    Classes="Split"
+                                                    AllowDrag="True"
+                                                    InnerLeftContent="Every"
+                                                    InnerRightContent="{Binding $self.Value, ConverterParameter=Week, Converter={x:Static dialogViews:TaskDialog.PluralTextConverter}}"
+                                                    HorizontalContentAlignment="Center"
+                                                    HorizontalAlignment="Left" MinWidth="220"
+                                                    TextInputOptions.ContentType="Number" />
+                            </StackPanel>
+                        </DataTemplate>
+                        
+                        <DataTemplate DataType="twigInterval:MonthInterval">
+                            <StackPanel Spacing="10">
+                                <controls:MonthDateSelect
+                                    DateMap="{Binding DaysOfMonthMap, FallbackValue=0}" />
+                                <u:NumericIntUpDown
+                                    Value="{Binding MonthSpacing}"
+                                    Minimum="1"
+                                    Classes="Split"
+                                    AllowDrag="True"
+                                    InnerLeftContent="Every"
+                                    InnerRightContent="{Binding $self.Value, ConverterParameter=Month, Converter={x:Static dialogViews:TaskDialog.PluralTextConverter}}"
+                                    HorizontalContentAlignment="Center"
+                                    HorizontalAlignment="Left" MinWidth="220"
+                                    TextInputOptions.ContentType="Number" />
+                            </StackPanel>
+                        </DataTemplate>
+                        
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <u:FormItem Label="Reference Date" 
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}"
+                            ToolTip.Tip="A reference date used for intervals that skip more than 1 unit (day, month, week) to determine which (day, month, week) should contain the first occurance.">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:RepeatingInterval">
+                            <u:DateOnlyPicker
+                                SelectedDate="{Binding ReferenceDate}"
+                                Width="150" />
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <u:FormItem Label="Start On"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:RepeatingInterval">
+                            <Grid ColumnDefinitions="Auto, Auto, *" ColumnSpacing="5"
+                                  RowDefinitions="Auto, Auto" RowSpacing="5">
+                                <u:NumericIntUpDown Grid.Row="0" Grid.Column="0" 
+                                                    Value="{Binding StartDateOffset}"
+                                                    IsEnabled="{Binding StartDateOffsetUnit, Converter={x:Static dialogViews:TaskDialog.IsNotNoneUnitConverter}}"
+                                                    Maximum="{Binding EndDateOffset}"
+                                                    Classes="Split"
+                                                    AllowDrag="True"
+                                                    MinWidth="110"
+                                                    HorizontalContentAlignment="Center"
+                                                    TextInputOptions.ContentType="Number" />
+                                <u:EnumSelector Grid.Row="0" Grid.Column="1" 
+                                                EnumType="twigInterval:IntervalOffsetUnit"
+                                                Value="{Binding StartDateOffsetUnit}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{x:Static dialogViews:TaskDialog.StartOffsetTextConverter}">
+                                            <Binding Path="StartDateOffsetUnit" />
+                                            <Binding Path="StartDateOffset" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <u:FormItem Label="End On"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:RepeatingInterval">
+                            <Grid ColumnDefinitions="Auto, Auto, *" ColumnSpacing="5"
+                                  RowDefinitions="Auto, Auto" RowSpacing="5">
+                                <u:NumericIntUpDown Grid.Row="0" Grid.Column="0" 
+                                                    Value="{Binding EndDateOffset}"
+                                                    IsEnabled="{Binding EndDateOffsetUnit, Converter={x:Static dialogViews:TaskDialog.IsNotNoneUnitConverter}}"
+                                                    Minimum="{Binding StartDateOffset}"
+                                                    Classes="Split"
+                                                    AllowDrag="True"
+                                                    MinWidth="110"
+                                                    HorizontalContentAlignment="Center"
+                                                    TextInputOptions.ContentType="Number" />
+                                <u:EnumSelector  Grid.Row="0" Grid.Column="1"
+                                                 EnumType="twigInterval:IntervalOffsetUnit"
+                                                 Value="{Binding EndDateOffsetUnit}" />
+                                <TextBlock  Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{x:Static dialogViews:TaskDialog.EndOffsetTextConverter}">
+                                            <Binding Path="EndDateOffsetUnit" />
+                                            <Binding Path="EndDateOffset" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <u:FormItem Label="Repeat Pattern"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsRepeatingIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:RepeatingInterval">
+                            <u:EnumSelector EnumType="twigInterval:IntervalRepeatType"
+                                            Value="{Binding RepeatPattern}" />
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
+                <!-- <Separator u:FormItem.NoLabel="True" /> -->
+                
+                <u:FormItem Label="Last Done">
+                    <u:DateOnlyPicker SelectedDate="{Binding Task?.LastDone}"
+                                      Classes="ClearButton"
+                                      Width="150"/>
+                </u:FormItem>
+            </u:Form>
         </ScrollViewer>
         
-        <DockPanel Grid.Row="2">
-            
-            <u:IconButton Command="{Binding Delete}"
-                          Content="Delete"
-                          Classes="Danger"
-                          Theme="{StaticResource SolidIconButton}"
-                          HorizontalAlignment="Left"
-                          DockPanel.Dock="Left">
-                <u:IconButton.Icon>
-                    <PathIcon Data="{StaticResource SemiIconDelete}"/>
-                </u:IconButton.Icon>
-            </u:IconButton>
-            
-            <Button Content="Okay"
-                    Command="{Binding Close}"
-                    IsDefault="True"
-                    IsCancel="True"
-                    Theme="{StaticResource SolidButton}"
-                    HorizontalAlignment="Right"
-                    DockPanel.Dock="Right"/>
-            
-        </DockPanel>
+        <Separator Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" />
+
+        <u:IconButton Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                      Command="{Binding Delete}"
+                      Content="Delete"
+                      Classes="Danger"
+                      Theme="{StaticResource SolidIconButton}"
+                      HorizontalAlignment="Left"
+                      DockPanel.Dock="Left">
+            <u:IconButton.Icon>
+                <PathIcon Data="{StaticResource SemiIconDelete}"/>
+            </u:IconButton.Icon>
+        </u:IconButton>
+        
+        <Button Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="4" 
+                Content="Okay"
+                Command="{Binding Close}"
+                IsDefault="True"
+                IsCancel="True"
+                Theme="{StaticResource SolidButton}"
+                HorizontalAlignment="Right"
+                DockPanel.Dock="Right"/>
         
     </Grid>
     

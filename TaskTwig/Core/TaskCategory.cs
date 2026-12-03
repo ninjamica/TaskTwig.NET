@@ -79,7 +79,7 @@ public partial class TaskCategory : HashableObject
             {
                 Tasks.Connect()
                     .AutoRefresh()
-                    .Filter(task => task.IsToday)
+                    .Filter(task => task is { IsToday: true, IsDone: false })
                     .Bind(out field)
                     .Subscribe();
             }
@@ -137,7 +137,7 @@ public partial class TaskCategory : HashableObject
         {
             foreach (var task in list)
             {
-                if (task is { IsDone: true, Interval: NoInterval or SingleDateInterval })
+                if (task is { IsDone: true, Interval: NoDateInterval or FixedInterval })
                 {
                     list.Remove(task);
                 }

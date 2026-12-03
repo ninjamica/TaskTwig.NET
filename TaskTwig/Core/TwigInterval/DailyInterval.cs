@@ -1,20 +1,23 @@
 using System;
 using System.IO.Hashing;
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 namespace TaskTwig.Core.TwigInterval;
 
+/// <summary>
+/// An interval which occurs and is due every day, automatically updating when <see cref="TwigTime.Today"/> changes.
+/// </summary>
 public class DailyInterval : HashableObject, ITwigInterval
 {
-    /// <inheritdoc/>
+    /// <inheritdoc />
     [JsonIgnore]
-    public DateOnly? NextOccurrence => TwigTime.Today;
-    
-    /// <inheritdoc/>
-    [JsonIgnore]
-    public DateOnly? PreviousOccurrence => TwigTime.Today.AddDays(-1);
+    public DateOnly? StartDate => TwigTime.Today;
 
-    /// <inheritdoc/>
+    /// <inheritdoc />
+    [JsonIgnore]
+    public DateOnly? EndDate => TwigTime.Today;
+
+    /// <inheritdoc />
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
         hashAlgorithm.Append("DailyInterval"u8);

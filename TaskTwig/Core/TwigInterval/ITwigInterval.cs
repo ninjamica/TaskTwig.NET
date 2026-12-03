@@ -4,24 +4,23 @@ using System.Text.Json.Serialization;
 
 namespace TaskTwig.Core.TwigInterval;
 
-[JsonDerivedType(typeof(NoInterval), typeDiscriminator: "NoDate")]
-[JsonDerivedType(typeof(SingleDateInterval), typeDiscriminator: "SingleDate")]
+[JsonDerivedType(typeof(NoDateInterval), typeDiscriminator: "NoDate")]
 [JsonDerivedType(typeof(DailyInterval), typeDiscriminator: "Daily")]
-[JsonDerivedType(typeof(UnitInterval), typeDiscriminator: "Unit")]
+[JsonDerivedType(typeof(FixedInterval), typeDiscriminator: "Fixed")]
+[JsonDerivedType(typeof(SimpleRepeatingInterval), typeDiscriminator: "Repeating")]
 [JsonDerivedType(typeof(WeekInterval), typeDiscriminator: "Week")]
 [JsonDerivedType(typeof(MonthInterval), typeDiscriminator: "Month")]
 public interface ITwigInterval : INotifyPropertyChanged
 {
     /// <summary>
-    /// The next date that the interval occurs on. A <c>null</c> value means there is no future occurence.
+    /// The date that the interval starts on. A <c>null</c> value means the interval is always started.
     /// </summary>
     [JsonIgnore]
-    DateOnly? NextOccurrence { get; }
+    DateOnly? StartDate { get; }
     
     /// <summary>
-    /// The date of the previous interval occurence before <see cref="NextOccurrence"/>.
-    /// A <c>null</c> value means there is no past occurence.
+    /// The date that the interval ends on. A <c>null</c> value means the interval never ends.
     /// </summary>
     [JsonIgnore]
-    DateOnly? PreviousOccurrence { get; }
+    DateOnly? EndDate { get; }
 }

@@ -182,6 +182,7 @@ public abstract class HashableObject : ObservableValidator
         AppendHashableChildren(mainHasher, childHasher);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);

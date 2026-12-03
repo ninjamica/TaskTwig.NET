@@ -104,7 +104,7 @@ public partial class MainViewModel : ViewModelBase
         var task = new TwTask()
         {
             Name = "New Task",
-            Interval = new NoInterval()
+            Interval = new NoDateInterval()
         };
         category.AddTask(task);
         category.Expanded = true;
@@ -117,7 +117,7 @@ public partial class MainViewModel : ViewModelBase
         var task = new TwTask()
         {
             Name = "New Task",
-            Interval = new NoInterval()
+            Interval = new NoDateInterval()
         };
         category.AddTask(task, 0);
         category.Expanded = true;
@@ -130,7 +130,7 @@ public partial class MainViewModel : ViewModelBase
         var task = new TwTask()
         {
             Name = "New Task",
-            Interval = new NoInterval()
+            Interval = new NoDateInterval()
         };
         category.AddTask(task, category.Count);
         category.Expanded = true;
@@ -144,6 +144,7 @@ public partial class MainViewModel : ViewModelBase
         {
             Position = Position.Top,
             CanLightDismiss = true,
+            IsCloseButtonVisible = false,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         };

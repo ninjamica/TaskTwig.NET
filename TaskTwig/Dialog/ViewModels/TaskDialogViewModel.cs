@@ -6,29 +6,28 @@ using Irihi.Avalonia.Shared.Contracts;
 using TaskTwig.Core;
 using TaskTwig.Core.TwigInterval;
 using TaskTwig.ViewModels;
+using FixedInterval = TaskTwig.Core.TwigInterval.FixedInterval;
+using MonthInterval = TaskTwig.Core.TwigInterval.MonthInterval;
+using SimpleRepeatingInterval = TaskTwig.Core.TwigInterval.SimpleRepeatingInterval;
 
 namespace TaskTwig.Dialog.ViewModels;
 
 public partial class TaskDialogViewModel : ViewModelBase, IDialogContext
 {
-    public OccurrencePattern[] DuePatternValues { get; } = Enum.GetValues<OccurrencePattern>();
-    public AutoExtendPattern[] ExtendValues { get; } = Enum.GetValues<AutoExtendPattern>();
+    public static List<Type> IntervalTypes { get; } =
+    [
+        typeof(NoDateInterval),
+        typeof(DailyInterval),
+        typeof(FixedInterval),
+        typeof(SimpleRepeatingInterval),
+        typeof(WeekInterval),
+        typeof(MonthInterval),
+    ];
     
     [ObservableProperty]
     public partial TwTask? Task { get; set; }
 
     [ObservableProperty] public partial Type? SelectedInterval { get; set; }
-    
-
-    public static List<Type> IntervalTypes { get; } =
-    [
-        typeof(NoInterval),
-        typeof(DailyInterval),
-        typeof(SingleDateInterval),
-        typeof(UnitInterval),
-        typeof(WeekInterval),
-        typeof(MonthInterval),
-    ];
 
     partial void OnTaskChanged(TwTask? value)
     {
@@ -39,14 +38,30 @@ public partial class TaskDialogViewModel : ViewModelBase, IDialogContext
     {
         if (Task?.Interval.GetType() != value)
         {
+            var prevRefDate = (Task?.Interval as RepeatingInterval)?.ReferenceDate ?? TwigTime.Today;
             Task?.Interval = value switch
             {
-                _ when value == typeof(NoInterval) => new NoInterval(),
-                _ when value == typeof(SingleDateInterval) => new SingleDateInterval { Date = TwigTime.Today },
+                _ when value == typeof(NoDateInterval) => new NoDateInterval(),
                 _ when value == typeof(DailyInterval) => new DailyInterval(),
-                _ when value == typeof(UnitInterval) => new UnitInterval(),
-                _ when value == typeof(WeekInterval) => new WeekInterval(),
-                _ when value == typeof(MonthInterval) => new MonthInterval(),
+                _ when value == typeof(FixedInterval) => new FixedInterval
+                {
+                    StartDate = Task?.Interval.StartDate,
+                    EndDate = Task?.Interval.EndDate
+                },
+                _ when value == typeof(SimpleRepeatingInterval) => new SimpleRepeatingInterval
+                {
+                    ReferenceDate = prevRefDate
+                },
+                _ when value == typeof(WeekInterval) => new WeekInterval
+                {
+                    DayOfWeekMap = prevRefDate.DayOfWeek.ToDayOfWeekFlag(),
+                    ReferenceDate = prevRefDate
+                },
+                _ when value == typeof(MonthInterval) => new MonthInterval
+                {
+                    DaysOfMonthMap = MonthInterval.DateToDayOfMonthMap(prevRefDate),
+                    ReferenceDate = prevRefDate
+                },
                 _ => throw new ArgumentOutOfRangeException()
             };
         }
