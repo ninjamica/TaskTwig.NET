@@ -63,7 +63,7 @@
                         <controls:TodayTaskCatBox TasksSource="{Binding TodayTasks}" 
                                                HeaderText="{Binding Name}"
                                                HeaderIcon="{Binding Icon}"
-                                               IsExpanded="{Binding Expanded}"
+                                               IsExpanded="{Binding !Collapsed, Mode=TwoWay}"
                                                EditTaskCommand="{Binding #TodayRootControl.((vm:MainViewModel)DataContext).EditTaskCommand}"
                                                Margin="10"
                                                IsVisible="{Binding TodayTasks.Count}">

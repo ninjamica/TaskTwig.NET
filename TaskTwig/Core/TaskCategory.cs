@@ -32,7 +32,8 @@ public partial class TaskCategory : HashableObject
     public partial bool AddToTop { get; set; } = false;
     
     [ObservableProperty]
-    public partial bool Expanded { get; set; } = true;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public partial bool Collapsed { get; set; } = false;
     
     // public int CompletedPoints => DoneTodayTasks.Sum(task  => task.Points);
     // public int TotalPoints => TodayTasks.Sum(task => task.Points) + DoneTodayTasks.Sum(task => task.Points);
@@ -151,7 +152,7 @@ public partial class TaskCategory : HashableObject
         hashAlgorithm.Append(Encoding.UTF8.GetBytes(Name));
         if (!string.IsNullOrEmpty(Icon))
             hashAlgorithm.Append(Encoding.UTF8.GetBytes(Icon));
-        hashAlgorithm.Append(BitConverter.GetBytes(Expanded));
+        hashAlgorithm.Append(BitConverter.GetBytes(Collapsed));
     }
 
     protected override void AppendHashableChildren(NonCryptographicHashAlgorithm mainHasher, NonCryptographicHashAlgorithm childHasher)

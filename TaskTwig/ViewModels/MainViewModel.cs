@@ -107,7 +107,7 @@ public partial class MainViewModel : ViewModelBase
             Interval = new NoDateInterval()
         };
         category.AddTask(task);
-        category.Expanded = true;
+        category.Collapsed = false;
         EditTask(task);
     }
 
@@ -120,7 +120,7 @@ public partial class MainViewModel : ViewModelBase
             Interval = new NoDateInterval()
         };
         category.AddTask(task, 0);
-        category.Expanded = true;
+        category.Collapsed = false;
         EditTask(task);
     }
 
@@ -133,7 +133,7 @@ public partial class MainViewModel : ViewModelBase
             Interval = new NoDateInterval()
         };
         category.AddTask(task, category.Count);
-        category.Expanded = true;
+        category.Collapsed = false;
         EditTask(task);
     }
     
@@ -220,14 +220,14 @@ public partial class MainViewModel : ViewModelBase
             }
             else
             {
-                int newIndex = destinationCat.Expanded
-                    ? (args.NewIndex < args.OldIndex ? args.NewIndex - catIndex - 1 : args.NewIndex - catIndex)
-                    : destinationCat.TasksObservableList.Count;
+                int newIndex = destinationCat.Collapsed
+                    ? destinationCat.TasksObservableList.Count
+                    : (args.NewIndex < args.OldIndex ? args.NewIndex - catIndex - 1 : args.NewIndex - catIndex);
 
                 category.RemoveTask(task);
                 destinationCat.AddTask(task, newIndex);
 
-                destinationCat.Expanded = true;
+                destinationCat.Collapsed = false;
             }
         }
     }

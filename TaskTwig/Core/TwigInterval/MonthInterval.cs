@@ -10,7 +10,7 @@ namespace TaskTwig.Core.TwigInterval;
 /// A <see cref="RepeatingInterval"/> that occurs on certain (number) days of the month, with optional spacing
 /// between months.
 /// </summary>
-public partial class MonthInterval : TwigInterval.RepeatingInterval
+public partial class MonthInterval : RepeatingInterval
 {
     /// <summary>
     /// Converts the day of a date into a map which only contains that day (for use in <see cref="DaysOfMonthMap"/>).

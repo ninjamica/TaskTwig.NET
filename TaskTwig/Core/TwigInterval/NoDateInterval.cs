@@ -1,6 +1,6 @@
 using System;
 using System.IO.Hashing;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace TaskTwig.Core.TwigInterval;
 

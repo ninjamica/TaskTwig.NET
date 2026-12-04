@@ -51,10 +51,12 @@ public partial class TwTask : HashableObject
 
     [WatchForHash]
     [ObservableProperty]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public partial DateOnly? LastDone { get; set; }
     partial void OnLastDoneChanged(DateOnly? value) => _UpdateStatusVars();
 
     [WatchForHash]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ObservableCollection<SubTask> SubTasks { get; init; } = [];
     
     
