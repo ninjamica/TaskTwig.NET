@@ -44,6 +44,7 @@
                                 x:Name="JournalCalendar"
                                 DayCommand="{Binding JournalCalendarDayClickedCommand}"
                                 SelectedDate="{Binding JournalSelectedDate}"
+                                FirstDayOfWeek="Monday"
                                 HorizontalAlignment="Center"/>
                         </Flyout>
                     </Button.Flyout>

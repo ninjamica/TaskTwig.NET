@@ -117,7 +117,8 @@
                         <DataTemplate DataType="twigInterval:FixedInterval">
                             <u:DateOnlyRangePicker SelectedStartDate="{Binding StartDate}"
                                                    SelectedEndDate="{Binding EndDate}"
-                                                   Classes="ClearButton" />
+                                                   Classes="ClearButton"
+                                                   FirstDayOfWeek="Monday" />
                         </DataTemplate>
                     </u:FormItem.DataTemplates>
                 </u:FormItem>
@@ -213,6 +214,7 @@
                         <DataTemplate DataType="twigInterval:RepeatingInterval">
                             <u:DateOnlyPicker
                                 SelectedDate="{Binding ReferenceDate}"
+                                FirstDayOfWeek="Monday"
                                 Width="150" />
                         </DataTemplate>
                     </u:FormItem.DataTemplates>
@@ -302,6 +304,7 @@
                 <u:FormItem Label="Last Done">
                     <u:DateOnlyPicker SelectedDate="{Binding Task?.LastDone}"
                                       Classes="ClearButton"
+                                      FirstDayOfWeek="Monday"
                                       Width="150"/>
                 </u:FormItem>
             </u:Form>

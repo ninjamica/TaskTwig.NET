@@ -12,6 +12,7 @@
             <u:DateTimePicker SelectedDate="{Binding DateTimeValue}" 
                               PanelFormat="hh mm t" 
                               DisplayFormat="M/d/yyy h:mm tt"
+                              FirstDayOfWeek="Monday"
                               u:FocusHelper.DialogFocusHint="True"/>
         </u:FormItem>
     </u:Form>
