@@ -15,16 +15,9 @@ namespace TaskTwig.Core.TwigInterval;
 [JsonConverter(typeof(JsonStringEnumConverter<IntervalRepeatType>))]
 public enum IntervalRepeatType
 {
-    [JsonStringEnumMemberName("none")]
     None,
-    
-    [JsonStringEnumMemberName("fromCompletion")]
     StartFromCompletion,
-    
-    [JsonStringEnumMemberName("skipCompletion")]
     SkipMissedOnCompletion,
-    
-    [JsonStringEnumMemberName("auto")]
     AutoSkipMissed
 }
 
