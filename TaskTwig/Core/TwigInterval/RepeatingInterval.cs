@@ -12,12 +12,19 @@ namespace TaskTwig.Core.TwigInterval;
 /// Unlike the other values, <see cref="AutoSkipMissed"/> will cause the reference date to be updated outside just
 /// interval completion.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(JsonStringEnumConverter<IntervalRepeatType>))]
 public enum IntervalRepeatType
 {
+    [JsonStringEnumMemberName("none")]
     None,
+    
+    [JsonStringEnumMemberName("fromCompletion")]
     StartFromCompletion,
+    
+    [JsonStringEnumMemberName("skipCompletion")]
     SkipMissedOnCompletion,
+    
+    [JsonStringEnumMemberName("auto")]
     AutoSkipMissed
 }
 
@@ -184,9 +191,8 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
     /// </summary>
     public void RecalcOccurrences()
     {
-        ReferenceDate = RepeatPattern == IntervalRepeatType.AutoSkipMissed
-            ? _CalcAutoRepeatRefDate(ReferenceDate)
-            : ReferenceDate;
+        if (RepeatPattern == IntervalRepeatType.AutoSkipMissed)
+            ReferenceDate = _CalcAutoRepeatRefDate(ReferenceDate);
 
         _UpdateStartEndDates();
     }
@@ -383,14 +389,16 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
                 refDate = NextReferenceDate(refDate.Value);
             } while (refDate is not null && today > _ConvertReferenceToEndDate(refDate.Value));
         }
-        else if (today < startDate)
-        {
-            // Has start date after today, find first interval where start date is on or before today
-            do
-            {
-                refDate = PreviousReferenceDate(refDate.Value);
-            } while (refDate is not null && today < _ConvertReferenceToStartDate(refDate.Value));
-        }
+        // TODO: creates infinite loop when task starts & ends after today, and doesn't occur on today (i.e. a weekday
+        //  task when today is a weekend). Likely need to rethink the how this method works entirely.
+        // else if (today < startDate)
+        // {
+        //     // Has start date after today, find first interval where start date is on or before today
+        //     do
+        //     {
+        //         refDate = PreviousReferenceDate(refDate.Value);
+        //     } while (refDate is not null && today < _ConvertReferenceToStartDate(refDate.Value));
+        // }
     
         return refDate;
     }
