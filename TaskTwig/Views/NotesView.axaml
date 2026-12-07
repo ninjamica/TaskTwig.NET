@@ -13,27 +13,24 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <u:UrsaGroupBox Name="NotesGroupBox" 
-                    Padding="4, 10, 4, 4"
-                    Margin="30"
-                    Background="{DynamicResource SemiColorBackground1}"
-                    BorderBrush="{DynamicResource SemiColorBorder}"
-                    BorderThickness="2"
-                    VerticalAlignment="Stretch">
-        <u:UrsaGroupBox.Transitions>
-            <Transitions>
-                <ThicknessTransition Property="Margin" Duration="0:0:0" />
-            </Transitions>
-        </u:UrsaGroupBox.Transitions>
-        <u:UrsaGroupBox.Header>
-            <Button Content="{Binding SelectedNote?.Title, TargetNullValue=Select Note}"
-                    FontSize="20"
-                    Command="{Binding ShowNotesDrawerCommand}"/>
-        </u:UrsaGroupBox.Header>
-        <ScrollViewer Name="NoteScrollViewer">
-            <controls:MarkdownTextBox Markdown="{Binding SelectedNote?.Text, Delay=500}"
-                                      PlaceholderText="Type note here..."/>
-        </ScrollViewer>
-    </u:UrsaGroupBox>
+    <InputPaneAwareDecorator Behavior="Resize">
+        <u:UrsaGroupBox Name="NotesGroupBox" 
+                        Padding="4, 10, 4, 4"
+                        Margin="30"
+                        Background="{DynamicResource SemiColorBackground1}"
+                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        BorderThickness="2"
+                        VerticalAlignment="Stretch">
+            <u:UrsaGroupBox.Header>
+                <Button Content="{Binding SelectedNote?.Title, TargetNullValue=Select Note}"
+                        FontSize="20"
+                        Command="{Binding ShowNotesDrawerCommand}"/>
+            </u:UrsaGroupBox.Header>
+            <ScrollViewer Name="NoteScrollViewer">
+                <controls:MarkdownTextBox Markdown="{Binding SelectedNote?.Text, Delay=500}"
+                                          PlaceholderText="Type note here..."/>
+            </ScrollViewer>
+        </u:UrsaGroupBox>
+    </InputPaneAwareDecorator>
     
 </UserControl>

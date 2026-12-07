@@ -25,6 +25,7 @@
         <PackageReference Include="Avalonia.Wayland" />
         <PackageReference Include="Dropbox.Api" />
         <PackageReference Include="DynamicData" />
+        <PackageReference Include="Microsoft.NET.ILLink.Tasks" />
         <PackageReference Include="System.IO.Hashing" />
         <PackageReference Include="Xamarin.AndroidX.AppCompat" />
         <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen"/>

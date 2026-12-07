@@ -196,6 +196,8 @@ to set the actual DataContext for runtime, set the DataContext property in code 
             </SplitView.Pane>
         </SplitView>
         
-        <u:OverlayDialogHost x:Name="DialogHost" />
+        <InputPaneAwareDecorator Behavior="Resize">
+            <u:OverlayDialogHost x:Name="DialogHost" />
+        </InputPaneAwareDecorator>
     </Panel>
 </UserControl>

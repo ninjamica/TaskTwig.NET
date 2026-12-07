@@ -28,10 +28,6 @@ public partial class MainView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         
-        TopLevel.GetTopLevel(this)?.InputPane?.StateChanged += InputPaneStateChanged;
-        
-        DialogHost.Transitions ??= [new ThicknessTransition {Property = MarginProperty, Duration = TimeSpan.Zero}];
-        
         if (Pages.Count == 0)
         {
             Pages.Add(new ContentPage
@@ -67,36 +63,6 @@ public partial class MainView : UserControl
         }
 
         DrawerListBox.SelectedIndex = 0;
-    }
-
-    private void InputPaneStateChanged(object? sender, InputPaneStateEventArgs e)
-    {
-        if (e.NewState == InputPaneState.Open)
-        {
-            if (DialogHost.Transitions?.FirstOrDefault() is ThicknessTransition dialogTransition)
-            {
-                dialogTransition.Duration = e.AnimationDuration;
-                dialogTransition.Easing = e.Easing as Easing ?? new LinearEasing();
-            }
-            
-            var dialogInputPaneTop = TopLevel.GetTopLevel(this)?.TranslatePoint(e.EndRect.TopLeft, DialogHost)?.Y;
-            double dialogNewMargin = 0;
-            if (dialogInputPaneTop is not null)
-            {
-                dialogNewMargin += Math.Max(DialogHost.Bounds.Height - dialogInputPaneTop.Value, 0);
-            }
-            DialogHost.Margin = new Thickness(0, 0, 0, dialogNewMargin);
-        }
-        else
-        {
-            if (DialogHost.Transitions?.FirstOrDefault() is ThicknessTransition dialogTransition)
-            {
-                dialogTransition.Duration = e.AnimationDuration;
-                dialogTransition.Easing = e.Easing as Easing ?? new LinearEasing();
-            }
-            
-            DialogHost.Margin = new Thickness(0);
-        }
     }
 
     private void SelectedPageChanged(object? sender, SelectionChangedEventArgs e)

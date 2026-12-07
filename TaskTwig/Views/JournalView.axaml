@@ -14,47 +14,44 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <u:UrsaGroupBox x:Name="JournalGroupBox"
-                    Margin="30"
-                    Padding="4, 10, 4, 4"
-                    Background="{DynamicResource SemiColorBackground1}"
-                    BorderBrush="{DynamicResource SemiColorBorder}"
-                    BorderThickness="2"
-                    VerticalAlignment="Stretch">
-        <u:UrsaGroupBox.Transitions>
-            <Transitions>
-                <ThicknessTransition Property="Margin" Duration="0:0:0" />
-            </Transitions>
-        </u:UrsaGroupBox.Transitions>
-        <u:UrsaGroupBox.Header>
-            <StackPanel Orientation="Horizontal" Spacing="5">
-                <TextBlock Text="Journal:"
-                           Classes="H4"
-                           Theme="{StaticResource TitleTextBlock}"
-                           VerticalAlignment="Center"/>
-                <Button>
-                    <TextBlock
-                        Text="{Binding SelectedJournal?.Date, Converter={x:Static views:JournalView.JournalDateConverter}}"
-                        Classes="H6 Secondary"
-                        Theme="{StaticResource TitleTextBlock}"
-                        VerticalAlignment="Center"/>
-                    <Button.Flyout>
-                        <Flyout>
-                            <controls:JournalCalendar 
-                                x:Name="JournalCalendar"
-                                DayCommand="{Binding JournalCalendarDayClickedCommand}"
-                                SelectedDate="{Binding JournalSelectedDate}"
-                                FirstDayOfWeek="Monday"
-                                HorizontalAlignment="Center"/>
-                        </Flyout>
-                    </Button.Flyout>
-                </Button>
-            </StackPanel>
-        </u:UrsaGroupBox.Header>
-        <ScrollViewer>
-            <controls:MarkdownTextBox Markdown="{Binding SelectedJournal?.Text, Delay=500}"
-                                      PlaceholderText="Type journal here..."/>
-        </ScrollViewer>
-    </u:UrsaGroupBox>
+    <InputPaneAwareDecorator Behavior="Resize">
+        <u:UrsaGroupBox x:Name="JournalGroupBox"
+                        Margin="30"
+                        Padding="4, 10, 4, 4"
+                        Background="{DynamicResource SemiColorBackground1}"
+                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        BorderThickness="2"
+                        VerticalAlignment="Stretch">
+            <u:UrsaGroupBox.Header>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Journal:"
+                               Classes="H4"
+                               Theme="{StaticResource TitleTextBlock}"
+                               VerticalAlignment="Center"/>
+                    <Button>
+                        <TextBlock
+                            Text="{Binding SelectedJournal?.Date, Converter={x:Static views:JournalView.JournalDateConverter}}"
+                            Classes="H6 Secondary"
+                            Theme="{StaticResource TitleTextBlock}"
+                            VerticalAlignment="Center"/>
+                        <Button.Flyout>
+                            <Flyout>
+                                <controls:JournalCalendar 
+                                    x:Name="JournalCalendar"
+                                    DayCommand="{Binding JournalCalendarDayClickedCommand}"
+                                    SelectedDate="{Binding JournalSelectedDate}"
+                                    FirstDayOfWeek="Monday"
+                                    HorizontalAlignment="Center"/>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </u:UrsaGroupBox.Header>
+            <ScrollViewer>
+                <controls:MarkdownTextBox Markdown="{Binding SelectedJournal?.Text, Delay=500}"
+                                          PlaceholderText="Type journal here..."/>
+            </ScrollViewer>
+        </u:UrsaGroupBox>
+    </InputPaneAwareDecorator>
     
 </UserControl>
