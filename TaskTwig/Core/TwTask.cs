@@ -10,42 +10,42 @@ using TaskTwig.Core.TwigInterval;
 
 namespace TaskTwig.Core;
 
-
 public partial class TwTask : HashableObject
 {
-    [WatchForHash]
-    [ObservableProperty]
+    [WatchForHash] 
+    [ObservableProperty] 
     public required partial string Name { get; set; }
-    
+
     [WatchForHash]
     [ObservableProperty]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public partial string? Icon { get; set; }
-    
+
     [WatchForHash]
     [ObservableProperty]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public partial string? Description { get; set; }
-    
+
     [WatchForHash]
     [JsonIgnore]
     [ObservableProperty]
     public partial TaskCategory? Category { get; internal set; }
-    
+
     [WatchForHash]
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Range(0, int.MaxValue, ErrorMessage = "Points must be a non-negative integer")]
     public partial int Points { get; set; } = 1;
 
-    [WatchForHash]
-    [ObservableProperty]
+    [WatchForHash] 
+    [ObservableProperty] 
     public required partial ITwigInterval Interval { get; set; }
+
     partial void OnIntervalChanged(ITwigInterval oldValue, ITwigInterval newValue)
     {
         oldValue?.PropertyChanged -= OnPropChanged;
         newValue.PropertyChanged += OnPropChanged;
-        
+
         _UpdateStatusVars();
     }
 
@@ -53,30 +53,49 @@ public partial class TwTask : HashableObject
     [ObservableProperty]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public partial DateOnly? LastDone { get; set; }
+
     partial void OnLastDoneChanged(DateOnly? value) => _UpdateStatusVars();
 
     [WatchForHash]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ObservableCollection<SubTask> SubTasks { get; init; } = [];
-    
-    
-    [JsonIgnore]
-    [ObservableProperty]
+
+
+    [JsonIgnore] 
+    [ObservableProperty] 
     public partial bool IsDone { get; private set; }
-    
-    [JsonIgnore]
-    [ObservableProperty]
+
+    [JsonIgnore] 
+    [ObservableProperty] 
     public partial bool IsToday { get; private set; }
-    
-    [JsonIgnore]
-    [ObservableProperty]
+
+    [JsonIgnore] 
+    [ObservableProperty] 
     public partial bool IsOverdue { get; private set; }
 
     public TwTask()
     {
         TwigTime.OnTodayChanged += (_, _) => _UpdateStatusVars();
     }
-    
+
+    public void SetDone(bool done)
+    {
+        if (IsDone == done)
+            return;
+
+        LastDone = done ? TwigTime.Today : null;
+
+        if (Interval is RepeatingInterval repeatingInterval)
+        {
+            if (done)
+                repeatingInterval.CompleteInterval(LastDone!.Value);
+            else
+                repeatingInterval.ReverseInterval();
+        }
+
+        _UpdateStatusVars();
+    }
+
     internal bool _IsDone(DateOnly? lastDone)
     {
         if (lastDone is null)
@@ -90,24 +109,6 @@ public partial class TwTask : HashableObject
         // Don't need to check upper bounds, that only determines if task is overdue
         // Take advantage of how comparison with null return false, avoiding an extra check
         return !(lastDone < Interval.StartDate);
-    }
-    
-    public void SetDone(bool done)
-    {
-        if (IsDone == done)
-            return;
-        
-        LastDone = done ? TwigTime.Today : null;
-
-        if (Interval is RepeatingInterval repeatingInterval)
-        {
-            if (done)
-                repeatingInterval.CompleteInterval(LastDone!.Value);
-            else
-                repeatingInterval.ReverseInterval();
-        }
-        
-        _UpdateStatusVars();
     }
 
     private bool _IsToday()
@@ -125,17 +126,17 @@ public partial class TwTask : HashableObject
         return TwigTime.Today > Interval.EndDate;
     }
 
-    private void _UpdateStatusVars()
+    private void _UpdateStatusVars(object? sender = null)
     {
-        if (Interval is RepeatingInterval repeatingInterval) 
+        if (sender is not ITwigInterval && Interval is RepeatingInterval repeatingInterval)
             repeatingInterval.RecalcOccurrences();
 
         IsDone = _IsDone(LastDone);
         IsToday = _IsToday();
         IsOverdue = _IsOverdue();
     }
-    
-    private void OnPropChanged(object? sender, PropertyChangedEventArgs e) => _UpdateStatusVars();
+
+    private void OnPropChanged(object? sender, PropertyChangedEventArgs e) => _UpdateStatusVars(sender);
 
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
@@ -145,16 +146,17 @@ public partial class TwTask : HashableObject
         if (!string.IsNullOrEmpty(Description))
             hashAlgorithm.Append(Encoding.UTF8.GetBytes(Description));
         hashAlgorithm.Append(BitConverter.GetBytes(Points));
-        
+
         if (LastDone is { } lastDone)
             hashAlgorithm.Append(BitConverter.GetBytes(lastDone.DayNumber));
     }
 
-    protected override void AppendHashableChildren(NonCryptographicHashAlgorithm mainHasher, NonCryptographicHashAlgorithm childHasher)
+    protected override void AppendHashableChildren(NonCryptographicHashAlgorithm mainHasher,
+        NonCryptographicHashAlgorithm childHasher)
     {
         ((HashableObject)Interval).AppendHashAndChildren(mainHasher, childHasher);
-        
-        foreach (var subTask in SubTasks) 
+
+        foreach (var subTask in SubTasks)
             subTask.AppendHashAndChildren(mainHasher, childHasher);
     }
 }
