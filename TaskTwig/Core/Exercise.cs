@@ -36,12 +36,12 @@ public readonly struct Exercise
         
         public override void Write(Utf8JsonWriter writer, Exercise value, JsonSerializerOptions options)
         {
-            WriteExercise(writer, value, options);
+            writer.WriteStringValue($"{value.Name}:{value.Unit}");
         }
 
         public override void WriteAsPropertyName(Utf8JsonWriter writer, Exercise value, JsonSerializerOptions options)
         {
-            WriteExercise(writer, value, options);
+            writer.WritePropertyName($"{value.Name}:{value.Unit}");
         }
         
 
@@ -56,11 +56,6 @@ public readonly struct Exercise
                 Name = parts[0],
                 Unit = Enum.Parse<ExerciseUnit>(parts[1])
             };
-        }
-
-        private static void WriteExercise(Utf8JsonWriter writer, Exercise value, JsonSerializerOptions options)
-        {
-            writer.WritePropertyName($"{value.Name}:{value.Unit}");
         }
     }
 

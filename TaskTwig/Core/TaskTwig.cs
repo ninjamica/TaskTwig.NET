@@ -305,7 +305,7 @@ public partial class TaskTwig : ObservableObject
             return journal.Value;
         
         Console.WriteLine("Creating new journal for Today");
-        var newJournal = new Journal { Date = TwigTime.Today };
+        var newJournal = new Journal(TwigTime.Today);
         Journals.AddOrUpdate(newJournal);
         return newJournal;
 

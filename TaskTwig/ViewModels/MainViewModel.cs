@@ -364,7 +364,7 @@ public partial class MainViewModel : ViewModelBase
         
         var date = DateOnly.FromDateTime(dateTime.Value);
         if (!_twig.Journals.Keys.Contains(date))
-            _twig.Journals.AddOrUpdate(new Journal {Date = date});
+            _twig.Journals.AddOrUpdate(new Journal(date));
         
         UpdateJournalBlackoutDates();
         

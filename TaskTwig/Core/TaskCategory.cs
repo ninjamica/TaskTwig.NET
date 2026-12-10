@@ -141,6 +141,7 @@ public partial class TaskCategory : HashableObject
                 if (task is { IsDone: true, Interval: NoDateInterval or FixedInterval })
                 {
                     list.Remove(task);
+                    task.Category = null;
                 }
             }
         });

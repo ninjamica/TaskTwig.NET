@@ -5,28 +5,27 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace TaskTwig.Core;
 
-public partial class Journal : HashableObject
+public partial class Journal(DateOnly date, string text = "") : HashableObject
 {
     /// <summary>
     /// Represents the json scheme version for journals
     /// </summary>
     public const int JsonVersion = 1;
+
+    [WatchForHash]
+    public DateOnly Date { get; } = date;
     
     [WatchForHash]
     [ObservableProperty]
-    public required partial DateOnly Date { get; set; }
-    
-    [WatchForHash]
-    [ObservableProperty]
-    public partial string Text { get; set; } = "";
+    public partial string Text { get; set; } = text;
 
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
-        if (!string.IsNullOrWhiteSpace(Text))
-        {
-            hashAlgorithm.Append(Encoding.UTF8.GetBytes(Text));
-            hashAlgorithm.Append(BitConverter.GetBytes(Date.DayNumber));
-        }
+        if (IsEmpty())
+            return;
+        
+        hashAlgorithm.Append(Encoding.UTF8.GetBytes(Text));
+        hashAlgorithm.Append(BitConverter.GetBytes(Date.DayNumber));
     }
     
     public bool IsEmpty()

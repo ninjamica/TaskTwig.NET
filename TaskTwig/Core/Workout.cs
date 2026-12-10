@@ -34,7 +34,9 @@ public class Workout : HashableObject
         hashAlgorithm.Append(BitConverter.GetBytes(StartTime.ToBinary()));
         hashAlgorithm.Append(BitConverter.GetBytes(EndTime.ToBinary()));
         
-        foreach (var exercisePair in Exercises.OrderBy(pair => pair.Key))
+        foreach (var exercisePair in Exercises
+                     .OrderBy(pair => pair.Key.Name, StringComparer.Ordinal)
+                     .ThenBy(pair => pair.Key.Unit))
         {
             exercisePair.Key.AppendHash(hashAlgorithm);
             hashAlgorithm.Append(BitConverter.GetBytes(exercisePair.Value));
