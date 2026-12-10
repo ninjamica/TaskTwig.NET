@@ -182,7 +182,7 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
     /// This method is called automatically when any property of this or a derived class is changed, however the
     /// method should be called externally when an external value changes (e.g. <see cref="TwigTime.Today"/>).
     /// </summary>
-    public void RecalcOccurrences()
+    public void Refresh()
     {
         if (RepeatPattern == IntervalRepeatType.AutoSkipMissed)
             ReferenceDate = _CalcAutoRepeatRefDate(ReferenceDate);
@@ -260,7 +260,7 @@ public abstract partial class RepeatingInterval : HashableObject, ITwigInterval
         }
         else if (e.PropertyName is not (nameof(StartDate) or nameof(EndDate)))
         {
-            RecalcOccurrences();
+            Refresh();
         }
     }
     

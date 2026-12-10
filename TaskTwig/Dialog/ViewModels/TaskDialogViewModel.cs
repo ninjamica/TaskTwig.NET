@@ -59,7 +59,7 @@ public partial class TaskDialogViewModel : ViewModelBase, IDialogContext
                 },
                 _ when value == typeof(MonthInterval) => new MonthInterval
                 {
-                    DaysOfMonthMap = MonthInterval.DateToDayOfMonthMap(prevRefDate),
+                    DaysOfMonthMap = MonthInterval.DayOfMonthToMap(prevRefDate.Day),
                     ReferenceDate = prevRefDate
                 },
                 _ => throw new ArgumentOutOfRangeException()

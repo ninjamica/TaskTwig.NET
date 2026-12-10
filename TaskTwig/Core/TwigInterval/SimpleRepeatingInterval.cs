@@ -18,7 +18,7 @@ public enum DateUnit
 /// A simple <see cref="RepeatingInterval"/> where a fixed offset is applied between intervals, with configurable
 /// value and units. 
 /// </summary>
-public partial class SimpleRepeatingInterval : TwigInterval.RepeatingInterval
+public partial class SimpleRepeatingInterval : RepeatingInterval
 {
     /// <summary>
     /// The number of <see cref="DateUnit"/>s (set by <see cref="IntervalSpacingUnit"/>) that the interval is spaced by.

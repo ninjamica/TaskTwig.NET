@@ -15,6 +15,9 @@ public partial class TaskDialog : UserControl
     public static readonly FuncValueConverter<int, string, string?> PluralTextConverter =
         new((value, baseText) => value is 1 or -1 ? baseText : $"{baseText}s");
 
+    public static readonly FuncValueConverter<ITwigInterval?, bool> IsDailyIntervalConverter =
+        new(interval => interval is DailyInterval);
+
     public static readonly FuncValueConverter<ITwigInterval?, bool> IsFixedIntervalConverter =
         new(interval => interval is FixedInterval);
 
@@ -48,7 +51,12 @@ public partial class TaskDialog : UserControl
             if (unit == IntervalOffsetUnit.None)
                 return "No Start";
 
-            return offset <= 0 ? "Before Reference" : "After Reference";
+            return offset switch
+            {
+                < 0 => "Before Reference",
+                0 => "On Reference",
+                > 0 => "After Reference"
+            };
         });
 
     public static readonly FuncMultiValueConverter<object?, string> EndOffsetTextConverter =
@@ -60,7 +68,12 @@ public partial class TaskDialog : UserControl
             if (unit == IntervalOffsetUnit.None)
                 return "No End";
 
-            return offset < 0 ? "Before Reference" : "After Reference";
+            return offset switch
+            {
+                < 0 => "Before Reference",
+                0 => "On Reference",
+                > 0 => "After Reference"
+            };
         });
 
     public static readonly FuncValueConverter<IntervalOffsetUnit, bool> IsNotNoneUnitConverter =

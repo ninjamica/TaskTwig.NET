@@ -110,6 +110,17 @@
                               SelectedItem="{Binding SelectedInterval}"/>
                 </u:FormItem>
                 
+                <u:FormItem Label="Due Daily"
+                            Content="{Binding Task?.Interval}"
+                            IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsDailyIntervalConverter}}">
+                    <u:FormItem.DataTemplates>
+                        <DataTemplate DataType="twigInterval:DailyInterval">
+                            <ToggleSwitch IsChecked="{Binding IsDueDaily}"
+                                          OnContent="Yes" OffContent="No" />
+                        </DataTemplate>
+                    </u:FormItem.DataTemplates>
+                </u:FormItem>
+                
                 <u:FormItem Label="Start/End Date"
                             Content="{Binding Task?.Interval}"
                             IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsFixedIntervalConverter}}">
@@ -145,7 +156,7 @@
                 <!--     </u:FormItem.DataTemplates> -->
                 <!-- </u:FormItem> -->
                 
-                <u:FormItem Label="Repeat"
+                <u:FormItem Label="Repeat" 
                             Content="{Binding Task?.Interval}"
                             IsVisible="{Binding Task?.Interval, Converter={x:Static dialogViews:TaskDialog.IsSimpleRepeatingIntervalConverter}}">
                     <u:FormItem.DataTemplates>

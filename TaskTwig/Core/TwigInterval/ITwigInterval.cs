@@ -23,4 +23,13 @@ public interface ITwigInterval : INotifyPropertyChanged
     /// </summary>
     [JsonIgnore]
     DateOnly? EndDate { get; }
+
+    /// <summary>
+    /// Used to refresh the interval when external conditions change and the start/end dates need reevaluation.
+    /// </summary>
+    /// <remarks>
+    /// Default implementation has no effect, implementing classes do not need to implement this method if they do not
+    /// depend on external conditions (e.g. <see cref="TwigTime.Today"/>)
+    /// </remarks>
+    public void Refresh() {}
 }

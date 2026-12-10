@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.IO.Hashing;
+using System.Linq;
 using System.Numerics;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -13,13 +14,23 @@ namespace TaskTwig.Core.TwigInterval;
 public partial class MonthInterval : RepeatingInterval
 {
     /// <summary>
-    /// Converts the day of a date into a map which only contains that day (for use in <see cref="DaysOfMonthMap"/>).
+    /// Converts the day of month into a map which only contains that day (for use in <see cref="DaysOfMonthMap"/>).
     /// </summary>
-    /// <param name="date">The date to convert</param>
-    /// <returns>Map containing only the day of month of <paramref name="date"/></returns>
-    public static uint DateToDayOfMonthMap(DateOnly date)
+    /// <param name="day">The date to convert</param>
+    /// <returns>Map containing only the day of month provided</returns>
+    public static uint DayOfMonthToMap(int day)
     {
-        return 1u << (date.Day - 1);
+        return 1u << (day - 1);
+    }
+    /// <summary>
+    /// Converts a list of days of month into a map which only contains those day (for use in
+    /// <see cref="DaysOfMonthMap"/>).
+    /// </summary>
+    /// <param name="days">The days of month to convert</param>
+    /// <returns>Map containing only the days of month provided</returns>
+    public static uint DaysOfMonthToMap(params int[] days)
+    {
+        return days.Aggregate<int, uint>(0, (current, day) => current | DayOfMonthToMap(day));
     }
     
     /// <summary>
@@ -46,11 +57,7 @@ public partial class MonthInterval : RepeatingInterval
     public uint DaysOfMonthMap
     {
         get;
-        set
-        {
-            SetProperty(ref field, value & 0x7FFF_FFFF);
-            RecalcOccurrences();
-        }
+        set => SetProperty(ref field, value & 0x7FFF_FFFF);
     } = 0u;
     
     /// <inheritdoc />
@@ -106,7 +113,7 @@ public partial class MonthInterval : RepeatingInterval
 
     private DateOnly? _NextReferenceDate(DateOnly refDate, int monthSpacing)
     {
-        if (DaysOfMonthMap == 0)
+        if (DaysOfMonthMap == 0 || monthSpacing < 1)
             return null;
         
         int maxDaysInMonth = DateTime.DaysInMonth(refDate.Year, refDate.Month);
@@ -127,10 +134,11 @@ public partial class MonthInterval : RepeatingInterval
             return 0;
         
         // Mask out current and previous days
-        uint maskedMap = DaysOfMonthMap & ((1u << day) - 1u);
-        return Math.Min(
-            BitOperations.TrailingZeroCount((maskedMap == 0 || day >= maxDaysInMonth) ? DaysOfMonthMap : maskedMap) + 1, 
-            maxDaysInNextMonth);
+        uint maskedMap = DaysOfMonthMap & ~((1u << day) - 1u);
+
+        return maskedMap == 0
+            ? Math.Min(BitOperations.TrailingZeroCount(DaysOfMonthMap) + 1, maxDaysInNextMonth)
+            : Math.Min(BitOperations.TrailingZeroCount(maskedMap) + 1, maxDaysInMonth);
     }
 
     private int _FindPrevDay(int day, int maxDaysInPrevMonth)

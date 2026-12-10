@@ -75,7 +75,11 @@ public partial class TwTask : HashableObject
 
     public TwTask()
     {
-        TwigTime.OnTodayChanged += (_, _) => _UpdateStatusVars();
+        TwigTime.OnTodayChanged += (_, _) =>
+        {
+            Interval?.Refresh();
+            _UpdateStatusVars();
+        };
     }
 
     public void SetDone(bool done)
@@ -123,20 +127,17 @@ public partial class TwTask : HashableObject
     private bool _IsOverdue()
     {
         // Take advantage of how comparison with null return false, avoiding an extra check
-        return TwigTime.Today > Interval.EndDate;
+        return !IsDone && TwigTime.Today > Interval.EndDate;
     }
 
-    private void _UpdateStatusVars(object? sender = null)
+    private void _UpdateStatusVars()
     {
-        if (sender is not ITwigInterval && Interval is RepeatingInterval repeatingInterval)
-            repeatingInterval.RecalcOccurrences();
-
         IsDone = _IsDone(LastDone);
         IsToday = _IsToday();
         IsOverdue = _IsOverdue();
     }
 
-    private void OnPropChanged(object? sender, PropertyChangedEventArgs e) => _UpdateStatusVars(sender);
+    private void OnPropChanged(object? sender, PropertyChangedEventArgs e) => _UpdateStatusVars();
 
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
