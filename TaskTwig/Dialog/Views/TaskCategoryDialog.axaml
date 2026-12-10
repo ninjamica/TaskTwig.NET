@@ -47,19 +47,23 @@
         
         <DockPanel Grid.Row="2">
             
-            <Button Command="{Binding Delete}"
-                    Classes="Danger"
-                    Theme="{StaticResource SolidButton}"
-                    HorizontalAlignment="Left"
-                    DockPanel.Dock="Left">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <PathIcon Data="{DynamicResource SemiIconDelete}"/>
-                    <TextBlock Text="Delete"/>
-                </StackPanel>
-            </Button>
+            <u:PopConfirm TriggerMode="Click, Focus"
+                          PopupHeader="Confirm Delete?"
+                          PopupContent="Are you sure you want to delete this category?"
+                          ConfirmCommand="{Binding DeleteCommand}"
+                          HorizontalAlignment="Left"
+                          DockPanel.Dock="Left">
+                <u:IconButton Theme="{StaticResource SolidIconButton}"
+                              Classes="Danger">
+                    Delete
+                    <u:IconButton.Icon>
+                        <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                    </u:IconButton.Icon>
+                </u:IconButton>
+            </u:PopConfirm>
             
             <Button Content="Okay"
-                    Command="{Binding Close}"
+                    Command="{Binding CloseCommand}"
                     IsDefault="True"
                     IsCancel="True"
                     Theme="{StaticResource SolidButton}"

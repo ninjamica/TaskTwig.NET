@@ -322,18 +322,21 @@
         </ScrollViewer>
         
         <Separator Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="6" />
-
-        <u:IconButton Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
-                      Command="{Binding Delete}"
-                      Content="Delete"
-                      Classes="Danger"
-                      Theme="{StaticResource SolidIconButton}"
-                      HorizontalAlignment="Left"
-                      DockPanel.Dock="Left">
-            <u:IconButton.Icon>
-                <PathIcon Data="{StaticResource SemiIconDelete}"/>
-            </u:IconButton.Icon>
-        </u:IconButton>
+        
+        <u:PopConfirm Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                      TriggerMode="Click, Focus"
+                      PopupHeader="Confirm Delete?"
+                      PopupContent="Are you sure you want to delete this task?"
+                      ConfirmCommand="{Binding DeleteCommand}"
+                      HorizontalAlignment="Left">
+            <u:IconButton Theme="{StaticResource SolidIconButton}"
+                          Classes="Danger">
+                Delete
+                <u:IconButton.Icon>
+                    <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                </u:IconButton.Icon>
+            </u:IconButton>
+        </u:PopConfirm>
         
         <Button Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="4" 
                 Content="Okay"
@@ -341,8 +344,7 @@
                 IsDefault="True"
                 IsCancel="True"
                 Theme="{StaticResource SolidButton}"
-                HorizontalAlignment="Right"
-                DockPanel.Dock="Right"/>
+                HorizontalAlignment="Right"/>
         
     </Grid>
     
