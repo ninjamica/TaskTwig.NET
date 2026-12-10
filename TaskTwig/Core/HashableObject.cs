@@ -182,6 +182,11 @@ public abstract class HashableObject : ObservableValidator
         AppendHashableChildren(mainHasher, childHasher);
     }
 
+    public void AppendHashSingle(NonCryptographicHashAlgorithm hasher)
+    {
+        AppendHash(hasher);
+    }
+
     /// <inheritdoc/>
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

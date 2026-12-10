@@ -7,5 +7,6 @@
   <Project Path="TaskTwig.iOS/TaskTwig.iOS.csproj">
     <Deploy />
   </Project>
+  <Project Path="TaskTwig.Tests/TaskTwig.Tests.csproj" />
   <Project Path="TaskTwig/TaskTwig.csproj" />
 </Solution>
