@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks>net11.0</TargetFrameworks>
     
     <IsPackable>false</IsPackable>
     
     <UserSecretsId>c06075f0-dc9b-4b64-85be-3590eee069fd</UserSecretsId>
+    
+    <LangVersion>default</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
