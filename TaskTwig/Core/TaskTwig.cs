@@ -167,7 +167,7 @@ public partial class SleepValuesBacking : HashableObject
             JsonSerializer.Serialize(writer, items, options);
         }
     }
-        
+
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
         hashAlgorithm.Append(BitConverter.GetBytes(SleepStart?.ToBinary() ?? 0));

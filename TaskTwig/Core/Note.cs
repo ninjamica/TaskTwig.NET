@@ -18,7 +18,7 @@ public partial class Note : HashableObject
     [WatchForHash]
     [ObservableProperty] 
     public partial string Text { get; set; } = "";
-    
+
     protected override void AppendHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
         hashAlgorithm.Append(Encoding.UTF8.GetBytes(Title));

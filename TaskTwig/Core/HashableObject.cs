@@ -166,7 +166,7 @@ public abstract class HashableObject : ObservableValidator
 
     protected virtual void AppendHashableChildren(NonCryptographicHashAlgorithm mainHasher, NonCryptographicHashAlgorithm childHasher) {}
 
-    private byte[] _GetHash(NonCryptographicHashAlgorithm hashAlgorithm)
+    public byte[] GetHash(NonCryptographicHashAlgorithm hashAlgorithm)
     {
         if (_cachedHash is null)
         {
@@ -178,13 +178,8 @@ public abstract class HashableObject : ObservableValidator
 
     public void AppendHashAndChildren(NonCryptographicHashAlgorithm mainHasher, NonCryptographicHashAlgorithm childHasher)
     {
-        mainHasher.Append(_GetHash(childHasher));
+        mainHasher.Append(GetHash(childHasher));
         AppendHashableChildren(mainHasher, childHasher);
-    }
-
-    public void AppendHashSingle(NonCryptographicHashAlgorithm hasher)
-    {
-        AppendHash(hasher);
     }
 
     /// <inheritdoc/>
