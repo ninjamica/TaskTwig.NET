@@ -88,6 +88,14 @@
                     <controls:EmojiTextBox Text="{Binding Task?.Icon}"/>
                 </u:FormItem>
                 
+                <u:FormItem Label="Tag">
+                    <u:TagInput Tags="{Binding Task?.Tags}" 
+                                Separator=","
+                                AllowDuplicates="False"
+                                LostFocusBehavior="Add"
+                                AcceptsReturn="True" />
+                </u:FormItem>
+                
                 <u:FormItem Label="Description">
                     <TextBox Text="{Binding Task?.Description, Delay=500}"
                              Classes="TextArea"

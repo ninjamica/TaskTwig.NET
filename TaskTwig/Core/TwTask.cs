@@ -20,6 +20,10 @@ public partial class TwTask : HashableObject
     [ObservableProperty]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public partial string? Icon { get; set; }
+    
+    // TODO: listen for changes in this collection (different than changes in the property `Tags`
+    [WatchForHash]
+    public ObservableCollection<string> Tags { get; init; } = [];
 
     [WatchForHash]
     [ObservableProperty]
@@ -75,6 +79,7 @@ public partial class TwTask : HashableObject
 
     public TwTask()
     {
+        Tags.CollectionChanged += (_, _) => InvalidateCachedHash(); 
         TwigTime.OnTodayChanged += (_, _) =>
         {
             Interval?.Refresh();
@@ -144,6 +149,8 @@ public partial class TwTask : HashableObject
         hashAlgorithm.Append(Encoding.UTF8.GetBytes(Name));
         if (!string.IsNullOrEmpty(Icon))
             hashAlgorithm.Append(Encoding.UTF8.GetBytes(Icon));
+        foreach (var tag in Tags) 
+            hashAlgorithm.Append(Encoding.UTF8.GetBytes(tag));
         if (!string.IsNullOrEmpty(Description))
             hashAlgorithm.Append(Encoding.UTF8.GetBytes(Description));
         hashAlgorithm.Append(BitConverter.GetBytes(Points));

@@ -2,7 +2,28 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:TaskTwig.Controls"
         xmlns:core="clr-namespace:TaskTwig.Core"
-        xmlns:u="https://irihi.tech/ursa">
+        xmlns:u="https://irihi.tech/ursa"
+        xmlns:twigInterval="clr-namespace:TaskTwig.Core.TwigInterval">
+    
+    <Design.PreviewWith>
+        <Border Padding="20">
+            <controls:TodayTaskBlock>
+                <controls:TodayTaskBlock.BoundTask>
+                    <core:TwTask Name="Task Name"
+                                 Icon="🏳️‍⚧️"
+                                 Description="__Task__ *Description*">
+                        <core:TwTask.Tags>
+                            <x:String>Tag1</x:String>
+                            <x:String>Tag2</x:String>
+                        </core:TwTask.Tags>
+                        <core:TwTask.Interval>
+                            <twigInterval:NoDateInterval />
+                        </core:TwTask.Interval>
+                    </core:TwTask>
+                </controls:TodayTaskBlock.BoundTask>
+            </controls:TodayTaskBlock>
+        </Border>
+    </Design.PreviewWith>
     
     <Style Selector="controls|TodayTaskBlock">
 
@@ -24,9 +45,10 @@
         <Setter Property="ContentTemplate">
             <DataTemplate DataType="core:TwTask">
                 <Grid ColumnDefinitions="Auto, *, Auto"
+                      RowDefinitions="*, Auto"
                       Margin="5,0,0,0"
                       x:DataType="core:TwTask">
-                    <TextBlock Grid.Column="0"
+                    <TextBlock Grid.Column="0" Grid.Row="0"
                                Classes="TaskBlockLabel"
                                Text="{Binding Icon, Converter={x:Static controls:EmojiTextBox.AppendEmojiSelectorConverter}}"
                                FontSize="24"
@@ -34,13 +56,13 @@
                                VerticalAlignment="Center"
                                Margin="0,0,5,0"
                                IsVisible="{Binding Icon, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    <TextBlock Grid.Column="1"
+                    <TextBlock Grid.Column="1" Grid.Row="0"
                                Classes="TaskBlockLabel"
                                Text="{Binding Name}"
                                FontSize="16"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2"
+                    <TextBlock Grid.Column="2" Grid.Row="0"
                                Classes="TaskBlockLabel"
                                Text="{Binding Interval, Converter={x:Static controls:TodayTaskBlock.TaskInfoTextConverter}}"
                                Foreground="{DynamicResource SemiColorText3}"
@@ -55,6 +77,22 @@
                             </MultiBinding>
                         </TextBlock.IsVisible>
                     </TextBlock>
+                    <ItemsControl Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="3"
+                                  ItemsSource="{Binding Tags}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="5"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="x:String">
+                                <Label Content="{Binding}"
+                                       Theme="{StaticResource TagLabel}"
+                                       Classes.Solid="True"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
             </DataTemplate>
         </Setter>

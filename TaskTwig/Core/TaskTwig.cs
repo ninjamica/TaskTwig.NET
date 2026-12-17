@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -218,6 +219,9 @@ public partial class TaskTwig : ObservableObject
                     {
                         if (property.DeclaringType == typeof(ObservableValidator))
                             property.ShouldSerialize = (_, _) => false;
+
+                        if (property.PropertyType.IsAssignableTo(typeof(IList)))
+                            property.ShouldSerialize = (_, value) => value is IList { Count: > 0 };
                     }
                 }
             }

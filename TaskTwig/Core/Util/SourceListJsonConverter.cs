@@ -23,6 +23,8 @@ public class SourceListJsonConverter<T> : JsonConverter<SourceList<T>> where T :
     public override void Write(Utf8JsonWriter writer, SourceList<T> value, JsonSerializerOptions options)
     {
         var list = value.Items.ToList();
-        JsonSerializer.Serialize(writer, list, options);
+        
+        if (list.Count > 0)
+            JsonSerializer.Serialize(writer, list, options);
     }
 }
