@@ -9,8 +9,6 @@
              x:DataType="vm:MainViewModel"
              x:Name="RootControl">
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
@@ -88,6 +86,7 @@ to set the actual DataContext for runtime, set the DataContext property in code 
                                     <u:TwoTonePathIcon Data="{Binding Icon}" Width="16"
                                                        Foreground="{DynamicResource SemiColorText1}"
                                                        ActiveForeground="{DynamicResource SemiColorPrimary}"
+                                                       StrokeThickness="0"
                                                        IsActive="{Binding $parent[ListBoxItem].IsSelected}" />
                                     <TextBlock Text="{Binding Header}"
                                                FontSize="14"
