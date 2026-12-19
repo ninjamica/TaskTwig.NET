@@ -6,6 +6,7 @@
              xmlns:controls="clr-namespace:TaskTwig.Controls"
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
              xmlns:views="clr-namespace:TaskTwig.Views"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.JournalView"
              x:DataType="vm:MainViewModel">
@@ -18,8 +19,8 @@
         <u:UrsaGroupBox x:Name="JournalGroupBox"
                         Margin="30"
                         Padding="4, 10, 4, 4"
-                        Background="{DynamicResource SemiColorBackground1}"
-                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        Background="{DynamicResource {x:Static semi:PaletteKeys.ColorBackground1}}"
+                        BorderBrush="{DynamicResource {x:Static semi:PaletteKeys.ColorBorder}}"
                         BorderThickness="2"
                         VerticalAlignment="Stretch">
             <u:UrsaGroupBox.Header>

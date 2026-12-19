@@ -5,6 +5,7 @@
              xmlns:u="https://irihi.tech/ursa"
              xmlns:controls="clr-namespace:TaskTwig.Controls"
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.NotesView"
              x:DataType="vm:MainViewModel">
@@ -17,8 +18,8 @@
         <u:UrsaGroupBox Name="NotesGroupBox" 
                         Padding="4, 10, 4, 4"
                         Margin="30"
-                        Background="{DynamicResource SemiColorBackground1}"
-                        BorderBrush="{DynamicResource SemiColorBorder}"
+                        Background="{DynamicResource {x:Static semi:PaletteKeys.ColorBackground1}}"
+                        BorderBrush="{DynamicResource {x:Static semi:PaletteKeys.ColorBorder}}"
                         BorderThickness="2"
                         VerticalAlignment="Stretch">
             <u:UrsaGroupBox.Header>

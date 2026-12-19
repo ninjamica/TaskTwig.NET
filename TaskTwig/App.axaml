@@ -11,7 +11,6 @@
     </Application.DataTemplates>    
 
     <Application.Styles>
-        <FluentTheme />
         <semi:SemiTheme Locale="en-US" />
         <semi:UrsaSemiTheme Locale="en-US"/>
         <StyleInclude Source="/Controls/Styles/EmojiTextBox.axaml"/>

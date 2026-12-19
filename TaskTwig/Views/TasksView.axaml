@@ -7,6 +7,7 @@
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
              xmlns:controls="clr-namespace:TaskTwig.Controls"
              xmlns:core="clr-namespace:TaskTwig.Core"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.TasksView"
              x:DataType="vm:MainViewModel"
@@ -46,7 +47,7 @@
                                     Theme="{DynamicResource OutlineButton}"
                                     Classes="Tertiary"
                                     Padding="12,4">
-                                <TextBlock FontSize="{StaticResource SemiFontSizeHeader5}">
+                                <TextBlock FontSize="{StaticResource {x:Static semi:VariableKeys.FontSizeHeader5}}">
                                     <Run Text="{Binding Category.Icon}"
                                          FontFamily="{StaticResource NotoColorEmoji}"
                                          FontSize="24" />
@@ -55,20 +56,20 @@
                                     <InlineUIContainer
                                         BaselineAlignment="Center">
                                         <PathIcon
-                                            Data="{StaticResource SemiIconMore}"
+                                            Data="{StaticResource {x:Static semi:IconKeys.More}}"
                                             Width="16"
                                             RenderTransform="rotate(90deg) translate(5px, 0px)" />
                                     </InlineUIContainer>
                                 </TextBlock>
                             </Button>
                             <Button Grid.Row="0" Grid.Column="2"
-                                    Foreground="{DynamicResource SemiColorText0}"
+                                    Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorText0}}"
                                     Background="Transparent"
                                     Margin="0"
                                     HorizontalAlignment="Left"
                                     Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).CreateTaskCommand}"
                                     CommandParameter="{Binding Category}">
-                                <PathIcon Data="{StaticResource SemiIconPlus}"
+                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Plus}}"
                                           Width="10" Height="10" />
                             </Button>
                             <u:Divider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"/>
@@ -78,14 +79,14 @@
                                               Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).EditTaskCategoryCommand}"
                                               CommandParameter="{Binding Category}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconEdit}" />
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Edit}}" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Delete Finished Tasks"
                                               Command="{Binding Category.RemovePermaDoneTasks}"
-                                              Foreground="{DynamicResource SemiColorWarning}">
+                                              Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorWarning}}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconTrueFalseStroked}" />
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.TrueFalseStroked}}" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     
@@ -95,14 +96,14 @@
                                               Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).CreateTaskAtTopCommand}"
                                               CommandParameter="{Binding Category}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconAlignTop}"/>
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.AlignTop}}"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Add to Bottom"
                                               Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).CreateTaskAtBottomCommand}"
                                               CommandParameter="{Binding Category}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconAlignBottom}"/>
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.AlignBottom}}"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>
@@ -127,7 +128,7 @@
                                        Cursor="Hand"
                                        sortable:Sortable.IsDragHandle="True">
                                     <PathIcon
-                                        Data="{StaticResource SemiIconHandle}"
+                                        Data="{StaticResource {x:Static semi:IconKeys.Handle}}"
                                         HorizontalAlignment="Left" />
                                 </Border>
 
@@ -150,7 +151,7 @@
                                                    TextWrapping="Wrap"
                                                    VerticalAlignment="Center"/>
                                         <PathIcon Grid.Column="2"
-                                                  Data="{StaticResource SemiIconMore}"
+                                                  Data="{StaticResource {x:Static semi:IconKeys.More}}"
                                                   Width="16"
                                                   RenderTransform="rotate(90deg) translate(5px, 0px)"
                                                   VerticalAlignment="Center"/>
@@ -162,26 +163,26 @@
                                                 Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).EditTaskCommand}"
                                                 CommandParameter="{Binding Task}">
                                             <MenuItem.Icon>
-                                                <PathIcon Data="{StaticResource SemiIconEdit}"/>
+                                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Edit}}"/>
                                             </MenuItem.Icon>
                                         </MenuItem>
                                         <MenuItem Header="Move To">
                                             <MenuItem.Icon>
-                                                <PathIcon Data="{StaticResource SemiIconLineHeight}"/>
+                                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.LineHeight}}"/>
                                             </MenuItem.Icon>
                                             
                                             <MenuItem Header="Top of Category"
                                                       Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).MoveTaskToTopCommand}"
                                                       CommandParameter="{Binding Task}">
                                                 <MenuItem.Icon>
-                                                    <PathIcon Data="{StaticResource SemiIconAlignTop}"/>
+                                                    <PathIcon Data="{StaticResource {x:Static semi:IconKeys.AlignTop}}"/>
                                                 </MenuItem.Icon>
                                             </MenuItem>
                                             <MenuItem Header="Bottom of Category"
                                                       Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).MoveTaskToBottomCommand}"
                                                       CommandParameter="{Binding Task}">
                                                 <MenuItem.Icon>
-                                                    <PathIcon Data="{StaticResource SemiIconAlignBottom}"/>
+                                                    <PathIcon Data="{StaticResource {x:Static semi:IconKeys.AlignBottom}}"/>
                                                 </MenuItem.Icon>
                                             </MenuItem>
                                         </MenuItem>
@@ -190,7 +191,7 @@
                                                 Command="{Binding $self.((core:TaskCategory)SelectedItem)?.AddTask}"
                                                 CommandParameter="{Binding Task}">
                                             <MenuItem.Icon>
-                                                <PathIcon Data="{StaticResource SemiIconAppCenter}"/>
+                                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.AppCenter}}"/>
                                             </MenuItem.Icon>
                                             <MenuItem.ItemTemplate>
                                                 <DataTemplate DataType="core:TaskCategory">
@@ -234,7 +235,7 @@
                             <Grid ColumnSpacing="5"
                                   ColumnDefinitions="Auto, *">
                                 <PathIcon Grid.Column="0"
-                                          Data="{StaticResource SemiIconHandle}"
+                                          Data="{StaticResource {x:Static semi:IconKeys.Handle}}"
                                           Cursor="Hand" />
                                 <Button Grid.Column="1" HorizontalAlignment="Left"
                                         Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).EditTaskCategoryCommand}"
@@ -242,7 +243,7 @@
                                         Theme="{DynamicResource OutlineButton}"
                                         Classes="Tertiary"
                                         Padding="12,4">
-                                    <TextBlock FontSize="{StaticResource SemiFontSizeHeader5}">
+                                    <TextBlock FontSize="{StaticResource {x:Static semi:VariableKeys.FontSizeHeader5}}">
                                         <Run Text="{Binding Icon}"
                                              FontFamily="{StaticResource NotoColorEmoji}"
                                              FontSize="24" />
@@ -251,7 +252,7 @@
                                         <InlineUIContainer
                                             BaselineAlignment="Center">
                                             <PathIcon
-                                                Data="{StaticResource SemiIconMore}"
+                                                Data="{StaticResource {x:Static semi:IconKeys.More}}"
                                                 Width="16"
                                                 RenderTransform="rotate(90deg) translate(5px, 0px)" />
                                         </InlineUIContainer>
@@ -263,7 +264,7 @@
                                                   Command="{Binding #TasksRootControl.((vm:MainViewModel)DataContext).EditTaskCategoryCommand}"
                                                   CommandParameter="{Binding }">
                                             <MenuItem.Icon>
-                                                <PathIcon Data="{StaticResource SemiIconEdit}" />
+                                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Edit}}" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                     </ContextMenu>
@@ -276,24 +277,24 @@
             <u:IconButton Grid.Row="0" Grid.Column="0"
                           Command="{Binding CreateTaskCategoryCommand}"
                           Content="Category"
-                          Icon="{StaticResource SemiIconPlus}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.Plus}}"
                           IsVisible="{Binding !#TasksRootControl.IsReorderCategories}" />
             <u:IconButton Grid.Row="0" Grid.Column="1"
                           Command="{Binding #TasksRootControl.EnterCategoryReorderCommand}"
                           Content="Reorder"
-                          Icon="{StaticResource SemiIconLineHeight}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.LineHeight}}"
                           IsVisible="{Binding !#TasksRootControl.IsReorderCategories}" />
             <u:IconButton Grid.Row="0" Grid.Column="1"
                           Command="{Binding #TasksRootControl.ExitCategoryReorderCommand}"
                           Content="Finish"
                           Classes="Success"
-                          Icon="{StaticResource SemiIconTick}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.Tick}}"
                           IsVisible="{Binding #TasksRootControl.IsReorderCategories}" />
             <u:IconButton Grid.Row="0" Grid.Column="2"
                           Command="{Binding DeletePermaDoneTasksCommand}"
                           Content="Finished"
                           Classes="Danger"
-                          Icon="{StaticResource SemiIconDelete}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.Delete}}"
                           IsVisible="{Binding !#TasksRootControl.IsReorderCategories}" />
         </Grid>
     </ScrollViewer>

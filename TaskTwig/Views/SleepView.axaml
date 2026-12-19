@@ -6,6 +6,7 @@
              xmlns:views="clr-namespace:TaskTwig.Views"
              xmlns:core="clr-namespace:TaskTwig.Core"
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.SleepView"
              x:DataType="vm:MainViewModel">
@@ -21,11 +22,11 @@
                         Command="{Binding SleepButtonCommand}"/>
                 <Button Command="{Binding CancelSleepCommand}"
                         IsVisible="{Binding IsSleeping}">
-                    <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                    <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Delete}}"/>
                 </Button>
                 <Button Command="{Binding SleepAddButtonCommand}"
                         IsVisible="{Binding !IsSleeping}">
-                    <PathIcon Data="{StaticResource SemiIconPlus}"
+                    <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Plus}}"
                               Width="12" Height="12"/>
                 </Button>
             </u:ButtonGroup>

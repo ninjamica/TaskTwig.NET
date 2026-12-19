@@ -5,6 +5,7 @@
              xmlns:u="https://irihi.tech/ursa"
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
              xmlns:views="clr-namespace:TaskTwig.Views"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.SettingsView"
              x:DataType="vm:MainViewModel">
@@ -20,7 +21,7 @@
                                      Description="Connect to Dropbox account to sync between devices.">
                     <u:SettingsCard Content="Account"
                                     Description="{Binding DbxAccountName, TargetNullValue=No Account Connected}"
-                                    Icon="{StaticResource SemiIconUserCircle}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.UserCircle}}">
                         <u:SettingsCard.RightContent>
                             <u:Avatar Source="{Binding DbxPhoto^, FallbackValue=Null}"
                                       Content="DBX"
@@ -35,13 +36,13 @@
                                                 Height="{Binding $parent[u:Avatar].Height}" />
                                             <PathIcon
                                                 Theme="{StaticResource InnerPathIcon}"
-                                                Data="{StaticResource SemiIconUserAdd}"
+                                                Data="{StaticResource {x:Static semi:IconKeys.UserAdd}}"
                                                 Width="{Binding $parent[u:Avatar].FontSize}"
                                                 Height="{Binding $parent[u:Avatar].FontSize}"
                                                 IsVisible="{Binding !IsDbxConnected}" />
                                             <PathIcon
                                                 Theme="{StaticResource InnerPathIcon}"
-                                                Data="{StaticResource SemiIconExit}"
+                                                Data="{StaticResource {x:Static semi:IconKeys.Exit}}"
                                                 Width="{Binding $parent[u:Avatar].FontSize}"
                                                 Height="{Binding $parent[u:Avatar].FontSize}"
                                                 IsVisible="{Binding IsDbxConnected}" />
@@ -54,7 +55,7 @@
 
                     <u:SettingsCard Content="Auto Sync"
                                     Description="Auto sync data to the cloud."
-                                    Icon="{StaticResource SemiIconCloud}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.Cloud}}">
                         <u:SettingsCard.RightContent>
                             <ToggleSwitch IsChecked="{Binding AutoSync}"
                                           Theme="{DynamicResource SimpleToggleSwitch}"/>
@@ -63,7 +64,7 @@
 
                     <u:SettingsCard Content="Auto Fetch Interval"
                                     Description="Interval at which to fetch or sync to the cloud, regardless of any local changes."
-                                    Icon="{StaticResource SemiIconHistory}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.History}}">
                         <u:SettingsCard.RightContent>
                             <u:NumericDoubleUpDown Value="{Binding FetchInterval}"
                                                    Minimum="0.5"
@@ -76,7 +77,7 @@
                 <u:SettingsCardGroup Header="Task Settings"
                                      Description="Affect functionality of tasks and other features. Synced with account.">
                     <u:SettingsCard Content="Start of Day"
-                                    Icon="{StaticResource SemiIconSun}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.Sun}}">
                         <u:SettingsCard.RightContent>
                             <u:TimePicker SelectedTime="{Binding DayStart}"
                                           DisplayFormat="h:mm tt" PanelFormat="hh mm tt" />
@@ -84,7 +85,7 @@
                     </u:SettingsCard>
 
                     <u:SettingsCard Content="Start of Night"
-                                    Icon="{StaticResource SemiIconMoon}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.Moon}}">
                         <u:SettingsCard.RightContent>
                             <u:TimePicker SelectedTime="{Binding NightStart}"
                                           DisplayFormat="h:mm tt" PanelFormat="hh mm tt" />
@@ -95,7 +96,7 @@
                 <u:SettingsCardGroup Header="App Settings"
                                      Description="Local app settings, not synced with account.">
                     <u:SettingsCard Content="Show Command Bar"
-                                    Icon="{StaticResource SemiIconMenu}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.Menu}}">
                         <u:SettingsCard.RightContent>
                             <ToggleSwitch IsChecked="{Binding ShowCommandBar}"
                                           Theme="{DynamicResource SimpleToggleSwitch}"/>
@@ -105,7 +106,7 @@
                     <!--TODO: Add Theme to settings, split shared and local settings-->
                     <u:SettingsCard Content="Theme"
                                     Note="{Binding #ThemeButton.SelectedTheme}"
-                                    Icon="{StaticResource SemiIconEyedropper}">
+                                    Icon="{StaticResource {x:Static semi:IconKeys.Eyedropper}}">
                         <u:SettingsCard.RightContent>
                             <u:ThemeToggleButton x:Name="ThemeButton" IsThreeState="True"/>
                         </u:SettingsCard.RightContent>

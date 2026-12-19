@@ -4,6 +4,7 @@
              xmlns:vm="using:TaskTwig.Dialog.ViewModels"
              xmlns:controls="clr-namespace:TaskTwig.Controls"
              xmlns:core="clr-namespace:TaskTwig.Core"
+             xmlns:semi="https://irihi.tech/semi"
              x:Class="TaskTwig.Dialog.Views.TaskCategoryDialog"
              x:DataType="vm:TaskCategoryDialogViewModel">
     
@@ -56,7 +57,7 @@
                               Classes="Danger">
                     Delete
                     <u:IconButton.Icon>
-                        <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                        <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Delete}}"/>
                     </u:IconButton.Icon>
                 </u:IconButton>
             </u:PopConfirm>

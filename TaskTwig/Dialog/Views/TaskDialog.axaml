@@ -9,6 +9,7 @@
              xmlns:twigInterval="clr-namespace:TaskTwig.Core.TwigInterval"
              xmlns:dialogViews="clr-namespace:TaskTwig.Dialog.Views"
              xmlns:controls="clr-namespace:TaskTwig.Controls"
+             xmlns:semi="https://irihi.tech/semi"
              x:Class="TaskTwig.Dialog.Views.TaskDialog"
              x:DataType="vm:TaskDialogViewModel">
     
@@ -44,31 +45,31 @@
         </TextBlock>
         
         <u:TwoTonePathIcon Grid.Row="0" Grid.Column="3"
-                           Data="{StaticResource SemiIconTickCircle}"
+                           Data="{StaticResource {x:Static semi:IconKeys.TickCircle}}"
                            Width="16"
                            Margin="5"
-                           Foreground="{DynamicResource SemiColorText3}"
-                           ActiveForeground="{StaticResource SemiColorSuccess}"
+                           Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorText3}}"
+                           ActiveForeground="{DynamicResource {x:Static semi:PaletteKeys.ColorSuccess}}"
                            StrokeThickness="0"
                            IsActive="{Binding Task?.IsDone}"
                            ToolTip.Tip="Task Done" />
         
         <u:TwoTonePathIcon Grid.Row="0" Grid.Column="4"
-                           Data="{StaticResource SemiIconCalendar}"
+                           Data="{StaticResource {x:Static semi:IconKeys.Calendar}}"
                            Width="16"
                            Margin="5"
-                           Foreground="{DynamicResource SemiColorText3}"
-                           ActiveForeground="{DynamicResource SemiColorPrimary}"
+                           Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorText3}}"
+                           ActiveForeground="{DynamicResource {x:Static semi:PaletteKeys.ColorPrimary}}"
                            StrokeThickness="0"
                            IsActive="{Binding Task?.IsToday}"
                            ToolTip.Tip="Task Today" />
         
         <u:TwoTonePathIcon Grid.Row="0" Grid.Column="5"
-                           Data="{StaticResource SemiIconAlarm}"
+                           Data="{StaticResource {x:Static semi:IconKeys.Alarm}}"
                            Width="16"
                            Margin="5"
-                           Foreground="{DynamicResource SemiColorText3}"
-                           ActiveForeground="{StaticResource SemiColorDanger}"
+                           Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorText3}}"
+                           ActiveForeground="{DynamicResource {x:Static semi:PaletteKeys.ColorDanger}}"
                            StrokeThickness="0"
                            IsActive="{Binding Task?.IsOverdue}"
                            ToolTip.Tip="Task Overdue" />
@@ -340,7 +341,7 @@
                           Classes="Danger">
                 Delete
                 <u:IconButton.Icon>
-                    <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                    <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Delete}}"/>
                 </u:IconButton.Icon>
             </u:IconButton>
         </u:PopConfirm>

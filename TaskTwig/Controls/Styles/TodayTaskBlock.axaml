@@ -3,7 +3,8 @@
         xmlns:controls="using:TaskTwig.Controls"
         xmlns:core="clr-namespace:TaskTwig.Core"
         xmlns:u="https://irihi.tech/ursa"
-        xmlns:twigInterval="clr-namespace:TaskTwig.Core.TwigInterval">
+        xmlns:twigInterval="clr-namespace:TaskTwig.Core.TwigInterval"
+        xmlns:semi="https://irihi.tech/semi">
     
     <Design.PreviewWith>
         <Border Padding="20">
@@ -65,7 +66,7 @@
                     <TextBlock Grid.Column="2" Grid.Row="0"
                                Classes="TaskBlockLabel"
                                Text="{Binding Interval, Converter={x:Static controls:TodayTaskBlock.TaskInfoTextConverter}}"
-                               Foreground="{DynamicResource SemiColorText3}"
+                               Foreground="{DynamicResource {x:Static semi:PaletteKeys.ColorText3}}"
                                FontSize="12"
                                VerticalAlignment="Center"
                                Margin="5,0,0,0">
@@ -114,7 +115,7 @@
         <Style Selector="^:checked:pointerover">
             <Style Selector="^ TextBlock.TaskBlockLabel">
                 <Setter Property="TextDecorations" Value="Strikethrough Underline"/>
-                <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}"/>
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static semi:PaletteKeys.ColorText2}}"/>
             </Style>
         </Style>
         

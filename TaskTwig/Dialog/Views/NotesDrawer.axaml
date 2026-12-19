@@ -6,6 +6,7 @@
              xmlns:vm="using:TaskTwig.Dialog.ViewModels"
              xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia"
              xmlns:u="https://irihi.tech/ursa"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="TaskTwig.Dialog.Views.NotesDrawer"
              x:DataType="vm:NotesDrawerViewModel"
@@ -33,7 +34,7 @@
                     </DataTemplate>
                 </TabStrip.ItemTemplate>
             </TabStrip>
-            <u:IconButton Icon="{StaticResource SemiIconEdit}"
+            <u:IconButton Icon="{StaticResource {x:Static semi:IconKeys.Edit}}"
                           Content="Edit"
                           Command="{Binding StartEditingListCommand}"/>
         </StackPanel>
@@ -60,7 +61,7 @@
                                 sortable:Sortable.IsSortable="True">
                             <Grid ColumnDefinitions="Auto, *, Auto">
                                 <PathIcon Grid.Column="0" 
-                                          Data="{StaticResource SemiIconHandle}"
+                                          Data="{StaticResource {x:Static semi:IconKeys.Handle}}"
                                           Margin="5,12,5,12"
                                           Cursor="Hand"
                                           sortable:Sortable.IsDragHandle="True"
@@ -69,7 +70,7 @@
                                          Text="{Binding Title}"
                                          VerticalAlignment="Center"/>
                                 <u:IconButton Grid.Column="2" 
-                                              Icon="{StaticResource SemiIconDelete}"
+                                              Icon="{StaticResource {x:Static semi:IconKeys.Delete}}"
                                               Command="{Binding #NoteDrawer.((vm:NotesDrawerViewModel)DataContext).ViewModel.DeleteNoteCommand}"
                                               CommandParameter="{Binding}"
                                               Theme="{StaticResource BorderlessIconButton}"
@@ -82,11 +83,11 @@
             </ItemsControl>
             <Separator Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"/>
             <u:IconButton Grid.Row="3" Grid.Column="0" 
-                          Icon="{StaticResource SemiIconPlus}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.Plus}}"
                           Content="Create"
                           Command="{Binding ViewModel.CreateNoteCommand}"/>
             <u:IconButton Grid.Row="3" Grid.Column="1" 
-                          Icon="{StaticResource SemiIconTick}"
+                          Icon="{StaticResource {x:Static semi:IconKeys.Tick}}"
                           Content="Finish"
                           Command="{Binding StopEditingListCommand}"
                           Classes="Success"/>

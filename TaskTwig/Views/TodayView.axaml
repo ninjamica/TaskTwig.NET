@@ -7,6 +7,7 @@
              xmlns:controls="clr-namespace:TaskTwig.Controls"
              xmlns:core="clr-namespace:TaskTwig.Core"
              xmlns:vm="clr-namespace:TaskTwig.ViewModels"
+             xmlns:semi="https://irihi.tech/semi"
              mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="700"
              x:Class="TaskTwig.Views.TodayView"
              x:DataType="vm:MainViewModel"
@@ -21,8 +22,8 @@
                   VerticalScrollBarVisibility="Visible">
         <StackPanel>
             <u:UrsaGroupBox Margin="10" Padding="15, 5, 15, 5"
-                            Background="{DynamicResource SemiColorBackground1}"
-                            BorderBrush="{DynamicResource SemiColorBorder}"
+                            Background="{DynamicResource {x:Static semi:PaletteKeys.ColorBackground1}}"
+                            BorderBrush="{DynamicResource {x:Static semi:PaletteKeys.ColorBorder}}"
                             BorderThickness="2">
                 <u:ButtonGroup>
                     <Button Command="{Binding SleepButtonCommand}">
@@ -42,10 +43,10 @@
                     </Button>
                     <Button Command="{Binding CancelSleepCommand}"
                             IsVisible="{Binding IsSleeping}">
-                        <PathIcon Data="{StaticResource SemiIconDelete}"/>
+                        <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Delete}}"/>
                     </Button>
                     <Button Command="{Binding SleepAddButtonCommand}">
-                        <PathIcon Data="{StaticResource SemiIconPlus}"
+                        <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Plus}}"
                                   Width="12" Height="12"/>
                         <Button.IsVisible>
                             <MultiBinding Converter="{x:Static views:TodayView.TodayAddSleepButtonVisibleConverter}">
@@ -73,14 +74,14 @@
                                               Command="{Binding #TodayRootControl.((vm:MainViewModel)DataContext).EditTaskCategoryCommand}"
                                               CommandParameter="{Binding}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconEdit}" />
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Edit}}" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Add Task"
                                               Command="{Binding #TodayRootControl.((vm:MainViewModel)DataContext).CreateTaskCommand}"
                                               CommandParameter="{Binding}">
                                         <MenuItem.Icon>
-                                            <PathIcon Data="{StaticResource SemiIconPlus}"/>
+                                            <PathIcon Data="{StaticResource {x:Static semi:IconKeys.Plus}}"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>

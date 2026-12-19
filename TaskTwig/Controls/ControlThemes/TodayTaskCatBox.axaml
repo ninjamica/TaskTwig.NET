@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:TaskTwig.Controls"
                     xmlns:u="https://irihi.tech/ursa"
-                    xmlns:core="clr-namespace:TaskTwig.Core">
+                    xmlns:core="clr-namespace:TaskTwig.Core"
+                    xmlns:semi="https://irihi.tech/semi">
     <Design.PreviewWith>
         <controls:TodayTaskCatBox HeaderText="TodayTaskCatBox"/>
     </Design.PreviewWith>
@@ -12,8 +13,8 @@
         <Setter Property="Template">
             <ControlTemplate TargetType="controls:TodayTaskCatBox">
                 <u:UrsaGroupBox Padding="15, 5, 15, 5"
-                                Background="{DynamicResource SemiColorBackground1}"
-                                BorderBrush="{DynamicResource SemiColorBorder}"
+                                Background="{DynamicResource {x:Static semi:PaletteKeys.ColorBackground1}}"
+                                BorderBrush="{DynamicResource {x:Static semi:PaletteKeys.ColorBorder}}"
                                 BorderThickness="2">
                     <u:UrsaGroupBox.Header>
                         <Grid x:Name="PART_HeaderGrid"
@@ -22,11 +23,11 @@
                               Cursor="Hand"
                               ContextMenu="{TemplateBinding HeaderContextMenu}">
                             <Panel >
-                                <PathIcon Data="{StaticResource SemiIconChevronDown}"
+                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.ChevronDown}}"
                                           Classes="Expander"
                                           Width="12" Height="12"
                                           IsVisible="{TemplateBinding IsExpanded}"/>
-                                <PathIcon Data="{StaticResource SemiIconChevronRight}"
+                                <PathIcon Data="{StaticResource {x:Static semi:IconKeys.ChevronRight}}"
                                           Classes="Expander"
                                           Width="12" Height="12"
                                           IsVisible="{TemplateBinding IsExpanded, Converter={x:Static BoolConverters.Not}}"/>
@@ -61,7 +62,7 @@
                                                       CommandParameter="{Binding}">
                                                 <MenuItem.Icon>
                                                     <PathIcon
-                                                        Data="{StaticResource SemiIconEdit}" />
+                                                        Data="{StaticResource {x:Static semi:IconKeys.Edit}}" />
                                                 </MenuItem.Icon>
                                             </MenuItem>
                                             <MenuItem Header="{Binding IsDone, Converter={x:Static controls:TodayTaskBlock.DoneMenuItemHeaderConverter}}"
@@ -82,12 +83,12 @@
         </Setter>
         
         <Style Selector="^ /template/ PathIcon.Expander">
-            <Setter Property="Foreground" Value="{DynamicResource SemiColorText2}"/>
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static semi:PaletteKeys.ColorText2}}"/>
         </Style>
         
         <Style Selector="^ /template/ Grid#PART_HeaderGrid">
             <Style Selector="^:pointerover PathIcon.Expander">
-                <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}"/>
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static semi:PaletteKeys.ColorText0}}"/>
             </Style>
         </Style>
         

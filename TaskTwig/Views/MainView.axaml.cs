@@ -1,12 +1,8 @@
-using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using Avalonia;
-using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
-using Avalonia.Controls.Platform;
 using Avalonia.Input;
+using Semi.Avalonia.Icons;
 
 namespace TaskTwig.Views;
 
@@ -32,32 +28,32 @@ public partial class MainView : UserControl
         {
             Pages.Add(new ContentPage
             {
-                Header = "Today", Icon = Application.Current?.FindResource("SemiIconCalendar"),
+                Header = "Today", Icon = Application.Current?.FindResource(IconKeys.Calendar),
                 Content = new TodayView { DataContext = DataContext }
             });
             Pages.Add(new ContentPage
             {
-                Header = "Tasks", Icon = Application.Current?.FindResource("SemiIconCheckList"),
+                Header = "Tasks", Icon = Application.Current?.FindResource(IconKeys.CheckList),
                 Content = new TasksView { DataContext = DataContext }
             });
             Pages.Add(new ContentPage
             {
-                Header = "Sleep", Icon = Application.Current?.FindResource("SemiIconAlarm"),
+                Header = "Sleep", Icon = Application.Current?.FindResource(IconKeys.Alarm),
                 Content = new SleepView { DataContext = DataContext }
             });
             Pages.Add(new ContentPage
             {
-                Header = "Journal", Icon = Application.Current?.FindResource("SemiIconBook"),
+                Header = "Journal", Icon = Application.Current?.FindResource(IconKeys.Book),
                 Content = new JournalView { DataContext = DataContext }
             });
             Pages.Add(new ContentPage
             {
-                Header = "Notes", Icon = Application.Current?.FindResource("SemiIconEdit2"),
+                Header = "Notes", Icon = Application.Current?.FindResource(IconKeys.Edit2),
                 Content = new NotesView { DataContext = DataContext }
             });
             Pages.Add(new ContentPage
             {
-                Header = "Settings", Icon = Application.Current?.FindResource("SemiIconSetting"),
+                Header = "Settings", Icon = Application.Current?.FindResource(IconKeys.Setting),
                 Content = new SettingsView { DataContext = DataContext }
             });
         }

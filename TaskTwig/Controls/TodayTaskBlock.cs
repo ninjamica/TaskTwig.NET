@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Media;
+using Semi.Avalonia.Icons;
 using TaskTwig.Core;
 using TaskTwig.Core.TwigInterval;
 
@@ -42,7 +43,7 @@ public class TodayTaskBlock : CheckBox
     public static readonly FuncValueConverter<bool?, StreamGeometry?> DoneMenuItemIconConverter =
         new(done =>
         {
-            string resourceKey = done == true ? "SemiIconClose" : "SemiIconTick";
+            string resourceKey = done == true ? IconKeys.Close : IconKeys.Tick;
 
             if (Application.Current is not null && Application.Current.TryGetResource(resourceKey, out var resource) &&
                 resource is StreamGeometry icon)
